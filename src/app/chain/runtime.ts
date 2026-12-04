@@ -401,6 +401,7 @@ class ChainRuntime {
         const expires = Date.now() + 180_000;
         let lastReport = 0;
         let requiredTarget: bigint | undefined;
+        let cursor: bigint | undefined;
         do {
             signal?.throwIfAborted();
             if (this.node !== node)
@@ -413,6 +414,7 @@ class ChainRuntime {
                 (status) =>
                     status.scriptType === scriptType && ccc.Script.from(status.script).eq(script),
             );
+            cursor = status?.blockNumber;
             wait.update({
                 detail:
                     this.state.peers === 0
@@ -446,7 +448,7 @@ class ChainRuntime {
             `${label} is still scanning after 180 seconds; retry when it catches up.`,
         );
         throw new Error(
-            "Script synchronization is still in progress. Keep the light client connected and retry when its scan has caught up.",
+            `The light client is still synchronizing the ${scriptType} script (scanned: ${cursor ?? "unknown"}, target: ${requiredTarget ?? "unknown"}, peers: ${this.state.peers}). Keep it connected and retry when the scan catches up.`,
         );
     }
     async transaction(

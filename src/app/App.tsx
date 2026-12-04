@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+    Alert,
+    Button,
     Box,
     Container,
     CssBaseline,
@@ -33,6 +35,7 @@ import ErrorNotice from "./common/ErrorNotice";
 import { errorMessage, isAbortError } from "./common/errors";
 import LogPanel from "./diagnostics/LogPanel";
 import { logInfo, logError } from "./diagnostics/logs";
+import LineageView from "./gameplay/LineageView";
 const WalletViews = lazy(() => import("./wallet/WalletViews"));
 
 export default function App() {
@@ -48,11 +51,13 @@ export default function App() {
     const [loading, setLoading] = useState(true);
     const [progress, setProgress] = useState("Loading decoder…");
     const [loadError, setLoadError] = useState("");
+    const requestedSource = useRef(initial);
     const active = useRef<DecoderSession | null>(null);
     const pending = useRef<DecoderEngine | null>(null);
     const sequence = useRef(0);
     const theme = useMemo(() => makeTheme(dark ? "dark" : "light"), [dark]);
     const load = useCallback(async (input: DecoderSettings) => {
+        requestedSource.current = input;
         const id = ++sequence.current;
         pending.current?.dispose();
         setLoading(true);
@@ -138,7 +143,7 @@ export default function App() {
                         value={tab}
                         onChange={(_, value: number) => {
                             setTab(value);
-                            if (value === 2 || value === 3) setWalletOpened(true);
+                            if (value === 2 || value === 3 || value === 5) setWalletOpened(true);
                         }}
                         variant="scrollable"
                         scrollButtons="auto"
@@ -179,6 +184,8 @@ export default function App() {
                             iconPosition="start"
                             label="Settings"
                         />
+                        <Tab id="tab-ensemble" aria-controls="panel-ensemble" label="Ensemble" />
+                        <Tab id="tab-lineage" aria-controls="panel-lineage" label="Lineage" />
                     </Tabs>
                 </Container>
             </Box>
@@ -225,10 +232,37 @@ export default function App() {
                 <Box role="tabpanel" id="panel-help" aria-labelledby="tab-help" hidden={tab !== 1}>
                     {tab === 1 && decoder && <HelpView decoder={decoder} />}
                 </Box>
+                {tab === 6 && (
+                    <Box role="tabpanel" id="panel-lineage" aria-labelledby="tab-lineage">
+                        <LineageView />
+                    </Box>
+                )}
+                {tab === 5 && !decoder && (
+                    <Container maxWidth="xl" sx={{ pt: 3 }}>
+                        <Alert
+                            severity={loadError ? "error" : "info"}
+                            role="status"
+                            action={
+                                loading ? undefined : (
+                                    <Button onClick={() => void load(requestedSource.current)}>
+                                        Retry
+                                    </Button>
+                                )
+                            }
+                        >
+                            {loading
+                                ? progress
+                                : loadError || "Load a music decoder to generate an ensemble."}
+                            <Button size="small" onClick={() => setTab(4)}>
+                                Decoder settings
+                            </Button>
+                        </Alert>
+                    </Container>
+                )}
                 {walletOpened && (
                     <Suspense
                         fallback={
-                            tab === 2 || tab === 3 ? (
+                            tab === 2 || tab === 3 || tab === 5 ? (
                                 <Box sx={{ p: 6, textAlign: "center" }}>
                                     <CircularProgress aria-label="Loading wallet interface" />
                                 </Box>

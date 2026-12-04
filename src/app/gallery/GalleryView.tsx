@@ -9,13 +9,12 @@ import {
     Chip,
     Container,
     LinearProgress,
-    Link,
     Pagination,
     Paper,
     Stack,
     Typography,
 } from "@mui/material";
-import { RefreshRounded, CollectionsOutlined } from "@mui/icons-material";
+import { RefreshRounded, CollectionsOutlined, OpenInNewRounded } from "@mui/icons-material";
 import type { RenderedWav } from "seedsong-js";
 import BusyButton from "../common/BusyButton";
 import ErrorNotice from "../common/ErrorNotice";
@@ -34,16 +33,20 @@ import {
     type GallerySnapshot,
 } from "./api";
 
+import { BurnActions, BurnHistory } from "../gameplay/BurnActions";
+import Ensemble from "../gameplay/Ensemble";
 const PAGE_SIZE = 12;
 interface Props {
+    ensemble?: boolean;
     decoder: DecoderSession | null;
     sourceBusy: boolean;
     mintBusy: boolean;
 }
 
-export default function GalleryView({ decoder, sourceBusy, mintBusy }: Props) {
+export default function GalleryView({ decoder, sourceBusy, mintBusy, ensemble }: Props) {
     const { open, close, disconnect, signerInfo, wallet, isOpen } = ccc.useCcc();
     const signer = signerInfo?.signer;
+    const [, setReceiptVersion] = useState(0);
     const [refresh, setRefresh] = useState(0);
     const [state, setState] = useState<{
         identity: typeof signerInfo;
@@ -90,10 +93,13 @@ export default function GalleryView({ decoder, sourceBusy, mintBusy }: Props) {
         <Container maxWidth="xl" sx={{ py: 4 }}>
             <Stack spacing={3}>
                 <Box>
-                    <Typography variant="h4">Your record collection</Typography>
+                    <Typography variant="h4">
+                        {ensemble ? "Ensemble" : "Your record collection"}
+                    </Typography>
                     <Typography color="text.secondary" sx={{ mt: 1 }}>
-                        Seedsong records held by your connected testnet wallet, read through the
-                        light client.
+                        {ensemble
+                            ? "Choose a conductor and up to three other records from your wallet. The conductor sets the key, tempo and chords."
+                            : "Seedsong records held by your connected testnet wallet, read through the light client."}
                     </Typography>
                 </Box>
                 <Paper variant="outlined" sx={{ p: 3 }}>
@@ -173,6 +179,7 @@ export default function GalleryView({ decoder, sourceBusy, mintBusy }: Props) {
                     </Stack>
                 </Paper>
                 {error && <ErrorNotice error={error} context="Could not load your collection" />}
+                {!ensemble && <BurnHistory onConfirmed={() => setRefresh((n) => n + 1)} />}
                 {snapshot && (
                     <>
                         <Stack
@@ -201,8 +208,16 @@ export default function GalleryView({ decoder, sourceBusy, mintBusy }: Props) {
                                 No Seedsong records were found in the synchronized wallet addresses.
                                 After a mint confirms, refresh this collection.
                             </Alert>
+                        ) : ensemble ? (
+                            <Ensemble
+                                key={snapshot.checkedAt}
+                                records={snapshot.records}
+                                decoder={decoder}
+                                loadingDecoder={sourceBusy && !decoder}
+                            />
                         ) : (
                             <Collection
+                                onSaved={() => setReceiptVersion((v) => v + 1)}
                                 key={snapshot.checkedAt}
                                 records={snapshot.records}
                                 decoder={decoder}
@@ -246,15 +261,25 @@ function Artwork({ cover, label }: { cover?: CoverResult; label: string }) {
 }
 
 function Collection({
+    onSaved,
     records,
     decoder,
     disabled,
 }: {
+    onSaved: () => void;
     records: GalleryRecord[];
     decoder: DecoderSession | null;
     disabled: boolean;
 }) {
     const [page, setPage] = useState(1);
+    const [cart, setCart] = useState<GalleryRecord[]>([]);
+    function toggleRecord(record: GalleryRecord) {
+        setCart((current) => {
+            if (current.some((item) => item.id === record.id))
+                return current.filter((item) => item.id !== record.id);
+            return current.length < 2 ? [...current, record] : current;
+        });
+    }
     const [selectedId, setSelectedId] = useState(records[0].id);
     const [covers, setCovers] = useState<Record<string, CoverResult>>({});
     const [coverBusy, setCoverBusy] = useState(false);
@@ -383,6 +408,7 @@ function Collection({
                 <>
                     <ErrorNotice error={error} context="Could not decode this collection" />
                     <BusyButton
+                        sx={{ alignSelf: "flex-start" }}
                         busy={coverBusy}
                         disabled={!decoder || disabled}
                         onClick={() => setRetry((value) => value + 1)}
@@ -391,6 +417,52 @@ function Collection({
                     </BusyButton>
                 </>
             )}
+            <Paper
+                component="section"
+                aria-label="Remix cart"
+                variant="outlined"
+                sx={{
+                    position: { xs: "static", sm: "sticky" },
+                    top: 8,
+                    zIndex: 1,
+                    p: 2,
+                    display: "grid",
+                    gridTemplateColumns: { xs: "minmax(0,1fr)", sm: "minmax(0,1fr) auto" },
+                    alignItems: "center",
+                    gap: 1.5,
+                }}
+            >
+                <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
+                    <Typography variant="subtitle2" aria-live="polite">
+                        Remix cart · {cart.length}/2
+                    </Typography>
+                    {cart.map((record) => (
+                        <Chip
+                            size="small"
+                            key={record.id}
+                            label={`Record ${record.sporeId.slice(2, 10)}…${record.sporeId.slice(-4)}`}
+                            title={record.sporeId}
+                            aria-label={`Remove record ${record.sporeId} from remix cart`}
+                            onDelete={() => toggleRecord(record)}
+                        />
+                    ))}
+                    {cart.length < 2 && (
+                        <Typography variant="body2" color="text.secondary">
+                            {cart.length
+                                ? "Choose one more record."
+                                : "Choose two records from the collection."}
+                        </Typography>
+                    )}
+                </Stack>
+                <BurnActions
+                    key={cart.map((r) => r.id).join("|")}
+                    action="Remix"
+                    parents={cart}
+                    disabled={disabled}
+                    onSaved={onSaved}
+                    onQueued={() => setCart([])}
+                />
+            </Paper>
             <Box
                 sx={{
                     display: "grid",
@@ -429,6 +501,24 @@ function Collection({
                                 </Typography>
                             </Box>
                         </CardActionArea>
+                        <Box sx={{ px: 2, pb: 2 }}>
+                            <Button
+                                variant={
+                                    cart.some((item) => item.id === record.id)
+                                        ? "contained"
+                                        : "outlined"
+                                }
+                                aria-pressed={cart.some((item) => item.id === record.id)}
+                                disabled={
+                                    !cart.some((item) => item.id === record.id) && cart.length === 2
+                                }
+                                onClick={() => toggleRecord(record)}
+                            >
+                                {cart.some((item) => item.id === record.id)
+                                    ? "Remove from remix cart"
+                                    : "Add to remix cart"}
+                            </Button>
+                        </Box>
                     </Card>
                 ))}
             </Box>
@@ -446,30 +536,34 @@ function Collection({
             )}
             <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
                 <Stack spacing={2}>
-                    <Typography variant="h6">Selected record</Typography>
-                    <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
-                        Spore ID: {selected.sporeId}
-                    </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ overflowWrap: "anywhere", fontFamily: "var(--mono)" }}
+                    <Stack
+                        direction={{ xs: "column", sm: "row" }}
+                        spacing={3}
+                        sx={{ alignItems: { sm: "center" } }}
                     >
-                        DNA: {selected.dna}
-                    </Typography>
-                    <Typography variant="caption" sx={{ overflowWrap: "anywhere" }}>
-                        Owner: {selected.owner}
-                    </Typography>
-                    <Link
-                        href={`https://testnet.explorer.nervos.org/transaction/${selected.outPoint.txHash}`}
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        View transaction · Output {selected.outPoint.index.toString()}
-                    </Link>
-                    <Typography variant="caption">
-                        Record capacity: {ccc.fixedPointToString(selected.capacity)} CKB · Music v2
-                    </Typography>
-                    {covers[selectedId] && <TraitList traits={covers[selectedId].traits} />}
+                        <Box
+                            sx={{
+                                width: { xs: 112, sm: 160 },
+                                flexShrink: 0,
+                                borderRadius: 2,
+                                overflow: "hidden",
+                            }}
+                        >
+                            <Artwork
+                                cover={covers[selectedId]}
+                                label={`Cover of record ${selected.sporeId}`}
+                            />
+                        </Box>
+                        <Box sx={{ minWidth: 0, maxWidth: 560, flex: 1 }}>
+                            <Typography component="h2" variant="h5">
+                                Record {selected.sporeId.slice(2, 10)}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                Music v2
+                            </Typography>
+                            {covers[selectedId] && <TraitList traits={covers[selectedId].traits} />}
+                        </Box>
+                    </Stack>
                     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                         <BusyButton
                             variant="contained"
@@ -519,6 +613,91 @@ function Collection({
                         stale={false}
                         loop={false}
                     />
+                    <Box component="details" sx={{ borderTop: 1, borderColor: "divider", pt: 2 }}>
+                        <Typography
+                            component="summary"
+                            variant="subtitle2"
+                            sx={{ cursor: "pointer", width: "fit-content" }}
+                        >
+                            Record details
+                        </Typography>
+                        <Box
+                            component="dl"
+                            sx={{
+                                display: "grid",
+                                gridTemplateColumns: { xs: "1fr", sm: "max-content minmax(0,1fr)" },
+                                columnGap: 2,
+                                rowGap: 1,
+                                m: 0,
+                                my: 2,
+                            }}
+                        >
+                            {Object.entries({
+                                "Spore ID": selected.sporeId,
+                                DNA: selected.dna,
+                                Owner: selected.owner,
+                                Output: selected.outPoint.index.toString(),
+                            }).map(([label, value]) => (
+                                <Box key={label} sx={{ display: "contents" }}>
+                                    <Typography
+                                        component="dt"
+                                        variant="body2"
+                                        color="text.secondary"
+                                    >
+                                        {label}
+                                    </Typography>
+                                    <Typography
+                                        component="dd"
+                                        variant="body2"
+                                        sx={{
+                                            m: 0,
+                                            overflowWrap: "anywhere",
+                                            userSelect: "all",
+                                            fontFamily: "var(--mono, monospace)",
+                                        }}
+                                    >
+                                        {value}
+                                    </Typography>
+                                </Box>
+                            ))}
+                        </Box>
+                        <Button
+                            href={`https://testnet.explorer.nervos.org/transaction/${selected.outPoint.txHash}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            size="small"
+                            variant="outlined"
+                            endIcon={<OpenInNewRounded />}
+                        >
+                            View transaction
+                        </Button>
+                    </Box>
+                    <Stack
+                        direction={{ xs: "column", sm: "row" }}
+                        spacing={2}
+                        sx={{
+                            borderTop: 1,
+                            borderColor: "divider",
+                            pt: 2,
+                            alignItems: { sm: "center" },
+                            justifyContent: "space-between",
+                        }}
+                    >
+                        <Box>
+                            <Typography variant="subtitle2">Melt record</Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Release {ccc.fixedPointToString(selected.capacity)} CKB, less the
+                                network fee.
+                            </Typography>
+                        </Box>
+                        <BurnActions
+                            key={selected.id}
+                            action="Melt"
+                            parents={[selected]}
+                            disabled={disabled}
+                            onSaved={onSaved}
+                        />
+                    </Stack>
                 </Stack>
             </Paper>
         </Stack>

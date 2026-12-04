@@ -16,6 +16,8 @@ export async function completeMintFee(
         const candidate = base.clone();
         await candidate.completeFeeBy(signer, fundingRate);
         signal?.throwIfAborted();
+        // Empty witnesses reserve slots for other parents and the ACP input.
+        while (candidate.witnesses.length < candidate.inputs.length) candidate.witnesses.push("0x");
         sporeA.injectCobuild(candidate, actions);
         const paid =
             (await candidate.getInputsCapacity(signer.client)) - candidate.getOutputsCapacity();

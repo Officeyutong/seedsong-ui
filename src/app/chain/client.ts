@@ -119,14 +119,17 @@ export class LightClientCkb extends ccc.Client {
         return this.getCellLiveOnChain(point);
     }
     /** Check verified script indexes, ignoring our own local pending reservations. */
-    async getCellLiveOnChain(pointLike: ccc.OutPointLike): Promise<ccc.Cell | undefined> {
+    async getCellLiveOnChain(
+        pointLike: ccc.OutPointLike,
+        indexByOwner = false,
+    ): Promise<ccc.Cell | undefined> {
         const point = ccc.OutPoint.from(pointLike);
         const response = await this.getTransactionNoCache(point.txHash);
         const output = response?.transaction.outputs[Number(point.index)];
         if (!output) return undefined;
         // A verified creation transaction alone does not prove an unspent output.
-        const script = output.type ?? output.lock;
-        const scriptType = output.type ? "type" : "lock";
+        const scriptType = output.type && !indexByOwner ? "type" : "lock";
+        const script = scriptType === "type" ? output.type! : output.lock;
         const node = await this.runtime.syncScript(script, scriptType);
         let after: ccc.Hex | undefined;
         do {

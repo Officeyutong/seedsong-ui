@@ -1,7 +1,9 @@
 # M3 acceptance evidence
 
-Status: **incomplete**. The chain/content checks below passed. This is not yet a
-complete browser end-to-end acceptance result.
+The maintainer reported successful mint and gallery acceptance. The November 17
+forum update provisionally marked M3 complete. The repository separately records
+the chain and decoder checks below. A browser Network capture is still outstanding.
+The demo uses the light-client build from PR 308, revision `fef3c51`.
 
 ## Confirmed mint
 

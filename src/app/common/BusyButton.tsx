@@ -14,6 +14,7 @@ export default function BusyButton({
 }: Props) {
     return (
         <Button
+            variant="outlined"
             {...props}
             aria-busy={busy}
             disabled={disabled || busy}

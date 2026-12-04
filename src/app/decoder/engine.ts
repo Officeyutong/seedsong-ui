@@ -40,7 +40,9 @@ export class DecoderEngine {
                 () =>
                     this.cancel(
                         new Error(
-                            "The decoder operation timed out. Check light-client synchronization or try again.",
+                            command.type === "render"
+                                ? "Local audio synthesis exceeded two minutes. Cancel other renders and retry."
+                                : "The decoder Worker did not respond within two minutes. Retry loading the decoder.",
                         ),
                     ),
                 120_000,

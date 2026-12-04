@@ -513,6 +513,7 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                             <Records records={plan.records} />
                             <BusyButton
                                 variant="contained"
+                                sx={{ alignSelf: "flex-start" }}
                                 busy={phase === "sign"}
                                 busyLabel={progress || "Waiting for wallet…"}
                                 disabled={
@@ -638,6 +639,7 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                             )}
                             <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                                 <BusyButton
+                                    variant="contained"
                                     busy={phase === `check-${receipt.txHash}`}
                                     disabled={busy}
                                     onClick={() =>

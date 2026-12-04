@@ -59,6 +59,16 @@ export default function WalletViews(props: {
                     />
                 )}
             </Box>
+            {props.tab === 5 && (
+                <Box role="tabpanel" id="panel-ensemble" aria-labelledby="tab-ensemble">
+                    <GalleryView
+                        ensemble
+                        decoder={props.decoder}
+                        sourceBusy={props.sourceBusy}
+                        mintBusy={props.mintBusy}
+                    />
+                </Box>
+            )}
         </ccc.Provider>
     );
 }

@@ -507,3 +507,13 @@ enqueueing. Relay protocol connections are included in info-level diagnostics.
 The PR package, pinned commit, checksums and rebuild instructions are in
 `vendor/ckb-light-client`. The previous Seedsong archive and its source patch are
 retained there for rollback. No RPC/indexer fallback was added to the application.
+
+### Gallery gameplay
+
+Gallery can melt one owned record or remix two into a new Spore in one
+transaction. Review the parent IDs, returned capacity, destination and fee before
+signing. Use the receipt to check for light-client confirmation. In Lineage,
+enter any record OutPoint to trace its creation. In Ensemble, select a conductor
+and optional wallet-owned players, then render or export the mix locally.
+
+[Gameplay walkthrough and acceptance checklist](reports/m4/README.md)
