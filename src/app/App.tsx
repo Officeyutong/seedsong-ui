@@ -36,6 +36,7 @@ import { errorMessage, isAbortError } from "./common/errors";
 import LogPanel from "./diagnostics/LogPanel";
 import { logInfo, logError } from "./diagnostics/logs";
 import LineageView from "./gameplay/LineageView";
+const ListeningView = lazy(() => import("./listening/ListeningView"));
 const WalletViews = lazy(() => import("./wallet/WalletViews"));
 
 export default function App() {
@@ -186,6 +187,11 @@ export default function App() {
                         />
                         <Tab id="tab-ensemble" aria-controls="panel-ensemble" label="Ensemble" />
                         <Tab id="tab-lineage" aria-controls="panel-lineage" label="Lineage" />
+                        <Tab
+                            id="tab-listening"
+                            aria-controls="panel-listening"
+                            label="Listening room"
+                        />
                     </Tabs>
                 </Container>
             </Box>
@@ -258,6 +264,19 @@ export default function App() {
                             </Button>
                         </Alert>
                     </Container>
+                )}
+                {tab === 7 && (
+                    <Box role="tabpanel" id="panel-listening" aria-labelledby="tab-listening">
+                        <Suspense
+                            fallback={
+                                <Box sx={{ p: 4 }}>
+                                    <CircularProgress aria-label="Loading listening room" />
+                                </Box>
+                            }
+                        >
+                            <ListeningView decoder={decoder} />
+                        </Suspense>
+                    </Box>
                 )}
                 {walletOpened && (
                     <Suspense

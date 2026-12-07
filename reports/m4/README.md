@@ -20,5 +20,14 @@ deployed decoder ZIP in Settings. Keep DevTools Network open for P2P evidence.
 5. Capture a short wallet walkthrough showing the previews, confirmed receipts,
    lineage results and ensemble playback. Keep wallet secrets off screen.
 
-The testnet transaction hashes, wallet recording and browser network evidence
-must come from an actual acceptance session. They are currently pending.
+The maintainer accepted all four gameplay features. The supplied screenshots show:
+- Melt committed at 0x3bfc804e5e37c16bc4a9e9847329a16576a268a9bd2a359448da7174e9dd66da.
+- Remix committed at 0xc1877a47d591b2d54e785516b0d4fff1b38df02da9a625f53675e34b1eb6b73f.
+- Positive Lineage for that Remix output 1.
+
+Exact signed receipts, a manual negative OutPoint and a browser Network capture
+are still pending archival. The automated lineage regression includes an
+ordinary-mint negative control. Independent RPC rechecks returned HTTP 403.
+Full evidence and test logs are also recorded in seedsong-base/reports/m4.
+
+[100-track browser listening collection and feedback instructions](listening-collection.md)

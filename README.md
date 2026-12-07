@@ -517,3 +517,13 @@ enter any record OutPoint to trace its creation. In Ensemble, select a conductor
 and optional wallet-owned players, then render or export the mix locally.
 
 [Gameplay walkthrough and acceptance checklist](reports/m4/README.md)
+
+
+### Community listening
+
+Open the **Listening room** tab for 100 fixed random tracks. Covers and WAV
+audio are generated locally in browser Workers with the pinned music decoder.
+Ratings, comments and optional questions are saved in this browser. Export
+Markdown or copy a forum reply and paste it into the proposal thread.
+
+[Collection metadata and reproduction](reports/m4/listening-collection.md)
