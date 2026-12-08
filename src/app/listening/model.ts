@@ -3,6 +3,7 @@ export interface Track {
     dna: string;
     durationSeconds: number;
     sng1Sha256: string;
+    coverSha256: string;
     options: import("seedsong-js").RenderOptions;
     traits: { name: string; traits: Record<string, unknown>[] }[];
 }
@@ -111,7 +112,11 @@ export function markdownText(value: string): string {
         .replace(/([\\`*_{}[\]()#+.!|~-])/g, "\\$1")
         .replace(/\r?\n/g, "<br>");
 }
-export function responseMarkdown(collection: Collection, s: Session): string {
+export function responseMarkdown(
+    collection: Collection,
+    s: Session,
+    rendererHash = collection.wasmSha256,
+): string {
     const rated = collection.tracks.filter((t) => s.reviews[t.id]?.rating !== undefined);
     const scores = rated.map((t) => s.reviews[t.id].rating!);
     const answer = (v: Choice) => (v ? v[0].toUpperCase() + v.slice(1) : "Not answered");
@@ -126,7 +131,8 @@ export function responseMarkdown(collection: Collection, s: Session): string {
 
 - Collection — ${collection.id}
 - Music version — ${collection.musicVersion}
-- WASM SHA-256 — ${collection.wasmSha256}
+- Reference WASM SHA-256 — ${collection.wasmSha256}
+- Rendering WASM SHA-256 — ${rendererHash}
 - Anonymous listener — ${s.listener}
 - Session started — ${s.createdAt}
 - Exported — ${new Date().toISOString()}

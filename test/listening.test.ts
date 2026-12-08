@@ -1,4 +1,5 @@
 import test from "node:test";
+import { verifyListeningTracks } from "../src/app/listening/compatibility";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -32,6 +33,20 @@ test("fixed collection has 100 unique DNA and reproducible music events", async 
     assert.deepEqual(await readdir(new URL("../public/listening/m4-100/", import.meta.url)), [
         "manifest.json",
     ]);
+    const patterns = { dob0Pattern: dob0, dob1Pattern: dob1 };
+    await verifyListeningTracks(music, patterns, collection.tracks);
+    await assert.rejects(
+        verifyListeningTracks(music, patterns, [
+            { ...collection.tracks[0], sng1Sha256: "00".repeat(32) },
+        ]),
+        /different music or artwork/,
+    );
+    await assert.rejects(
+        verifyListeningTracks(music, patterns, [
+            { ...collection.tracks[0], coverSha256: "00".repeat(32) },
+        ]),
+        /different music or artwork/,
+    );
     for (const t of collection.tracks) {
         assert.match(t.dna, /^[0-9a-f]{64}$/);
         assert.equal(t.options.dna, t.dna);

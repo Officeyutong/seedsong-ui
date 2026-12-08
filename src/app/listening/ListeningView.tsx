@@ -189,8 +189,29 @@ function Ratings({
     const [coverError, setCoverError] = useState("");
     const [coverBusy, setCoverBusy] = useState(false);
     const [retry, setRetry] = useState(0);
+    const [compatibility, setCompatibility] = useState<{ id: string; error: string } | null>(null);
+    const [verifyRetry, setVerifyRetry] = useState(0);
     const usable =
-        decoder?.info.package.reference.wasmHash === collection.wasmSha256 ? decoder : null;
+        decoder && compatibility?.id === decoder.id && !compatibility.error ? decoder : null;
+    const verifying = decoder && compatibility?.id !== decoder.id;
+    useEffect(() => {
+        if (!decoder) return;
+        const worker = decoder.engine.fork();
+        let active = true;
+        void worker
+            .verifyListening(collection.tracks)
+            .then(() => {
+                if (active) setCompatibility({ id: decoder.id, error: "" });
+            })
+            .catch((e) => {
+                if (active) setCompatibility({ id: decoder.id, error: errorMessage(e) });
+            })
+            .finally(() => worker.dispose());
+        return () => {
+            active = false;
+            worker.dispose();
+        };
+    }, [decoder, collection, verifyRetry]);
 
     const track = collection.tracks.find((t) => t.id === selected)!;
     const review = state.reviews[selected] ?? {};
@@ -241,7 +262,11 @@ function Ratings({
         setNotice("");
         try {
             await nextPaint();
-            const markdown = responseMarkdown(collection, state);
+            const markdown = responseMarkdown(
+                collection,
+                state,
+                usable?.info.package.reference.wasmHash ?? "Not rendered",
+            );
             if (copy) {
                 await navigator.clipboard.writeText(markdown);
                 setNotice("Markdown copied. Paste it into your forum reply.");
@@ -262,9 +287,34 @@ function Ratings({
     return (
         <>
             {storageError && <Alert severity="warning">{storageError}</Alert>}
-            {!usable && (
+            {!decoder && (
                 <Alert severity="info">
-                    Load the collection’s music v2 decoder in Settings to generate covers and music.
+                    Load a decoder in Settings to generate covers and music.
+                </Alert>
+            )}
+            {verifying && (
+                <Stack spacing={1}>
+                    <LinearProgress />
+                    <Typography role="status" variant="body2">
+                        Checking the loaded decoder against the 100 published tracks…
+                    </Typography>
+                </Stack>
+            )}
+            {decoder && compatibility?.id === decoder.id && compatibility.error && (
+                <Alert
+                    severity="error"
+                    action={
+                        <Button
+                            onClick={() => {
+                                setCompatibility(null);
+                                setVerifyRetry((n) => n + 1);
+                            }}
+                        >
+                            Retry
+                        </Button>
+                    }
+                >
+                    {compatibility.error}
                 </Alert>
             )}
             {coverBusy && <LinearProgress aria-label="Generating covers" />}

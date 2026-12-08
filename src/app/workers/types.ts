@@ -8,6 +8,13 @@ import type {
 } from "../decoder/types";
 export type MusicCommand =
     | { type: "init"; source: DecoderSettings | DecoderPackage | DecoderArchive }
+    | {
+          type: "verifyListening";
+          tracks: Pick<
+              import("../listening/model").Track,
+              "id" | "dna" | "sng1Sha256" | "coverSha256"
+          >[];
+      }
     | { type: "random" }
     | { type: "cover"; dna: string }
     | { type: "render"; options: RenderOptions };

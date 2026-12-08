@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import "../../polyfills";
+import { verifyListeningTracks } from "../listening/compatibility";
 import type { Seedsong, Dob0Pattern, Dob1Pattern } from "seedsong-js";
 import bundledManifest from "../../../vendor/seedsong-base/wasm/seedsong-js/dist/decoder.json?raw";
 import { unpackDecoder } from "../decoder/archive";
@@ -99,7 +100,17 @@ scope.onmessage = async (event: MessageEvent<MusicRequest>) => {
             return;
         }
         if (!music || !patterns) throw new Error("Initialize a decoder before generating content.");
-        if (request.type === "random")
+        if (request.type === "verifyListening") {
+            await verifyListeningTracks(
+                music,
+                {
+                    dob0Pattern: patterns.dob0Pattern as Dob0Pattern,
+                    dob1Pattern: patterns.dob1Pattern as Dob1Pattern,
+                },
+                request.tracks,
+            );
+            send({ type: "success", id: request.id, value: "verified" });
+        } else if (request.type === "random")
             send({ type: "success", id: request.id, value: music.randomDna() });
         else if (request.type === "cover") {
             const decoded = music.decodeDob0({

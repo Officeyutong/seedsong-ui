@@ -125,6 +125,9 @@ export class DecoderEngine {
             throw new DOMException("Decoder operation was cancelled", "AbortError");
         return this.send(command);
     }
+    async verifyListening(tracks: Extract<MusicCommand, { type: "verifyListening" }>["tracks"]) {
+        await this.request({ type: "verifyListening", tracks });
+    }
     async randomDna() {
         return (await this.request({ type: "random" })) as string;
     }
