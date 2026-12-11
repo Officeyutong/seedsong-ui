@@ -1,4 +1,4 @@
-import{St as e,yt as t}from"./index-DeCVPkAD.js";var n=String.raw`(() => {
+import{Ct as e,bt as t}from"./index-lv1Sc7lr.js";var n=String.raw`(() => {
     const send = self.postMessage.bind(self);
     const snapshot = (args) => {
         let budget = 12000;
