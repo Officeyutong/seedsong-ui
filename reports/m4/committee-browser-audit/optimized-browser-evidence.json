@@ -1,0 +1,395 @@
+{
+  "observedAt": "2026-12-11T22:35:52.593Z",
+  "audit": {
+    "startedAt": 1797027617724,
+    "samples": [
+      {
+        "elapsedMs": 101771,
+        "state": {
+          "phase": "running",
+          "peers": 4,
+          "tip": "23356455",
+          "target": "23356455",
+          "synced": "22962000",
+          "scripts": 3,
+          "startHeight": "22931557",
+          "message": "Synchronizing subscribed scripts\u2026",
+          "error": "",
+          "waits": [
+            {
+              "id": 1,
+              "kind": "script",
+              "label": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621422,
+              "cursor": "22962000",
+              "target": "23356445"
+            },
+            {
+              "id": 2,
+              "kind": "script",
+              "label": "lock script 0x0a3b54b91af5535f342acc9125cf51f7a3c2888ac093f7508c30d46336819d1b",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621423,
+              "cursor": "22961990",
+              "target": "23356445"
+            },
+            {
+              "id": 3,
+              "kind": "script",
+              "label": "lock script 0x72a03efda664bf2d4482a615a8f73af9a9a42721495b9c4042434341c0657b07",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621423,
+              "cursor": "22962000",
+              "target": "23356445"
+            }
+          ]
+        },
+        "status": "preparing"
+      },
+      {
+        "elapsedMs": 248433,
+        "state": {
+          "phase": "running",
+          "peers": 4,
+          "tip": "23356471",
+          "target": "23356471",
+          "synced": "23084000",
+          "scripts": 3,
+          "startHeight": "22931557",
+          "message": "Synchronizing subscribed scripts\u2026",
+          "error": "",
+          "waits": [
+            {
+              "id": 1,
+              "kind": "script",
+              "label": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621422,
+              "cursor": "23083693",
+              "target": "23356445"
+            },
+            {
+              "id": 2,
+              "kind": "script",
+              "label": "lock script 0x0a3b54b91af5535f342acc9125cf51f7a3c2888ac093f7508c30d46336819d1b",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621423,
+              "cursor": "23083693",
+              "target": "23356445"
+            },
+            {
+              "id": 3,
+              "kind": "script",
+              "label": "lock script 0x72a03efda664bf2d4482a615a8f73af9a9a42721495b9c4042434341c0657b07",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621423,
+              "cursor": "23083693",
+              "target": "23356445"
+            }
+          ]
+        },
+        "status": "preparing"
+      },
+      {
+        "elapsedMs": 322453,
+        "state": {
+          "phase": "running",
+          "peers": 4,
+          "tip": "23356481",
+          "target": "23356481",
+          "synced": "23128000",
+          "scripts": 3,
+          "startHeight": "22931557",
+          "message": "Synchronizing subscribed scripts\u2026",
+          "error": "",
+          "waits": [
+            {
+              "id": 1,
+              "kind": "script",
+              "label": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621422,
+              "cursor": "23128000",
+              "target": "23356445"
+            },
+            {
+              "id": 2,
+              "kind": "script",
+              "label": "lock script 0x0a3b54b91af5535f342acc9125cf51f7a3c2888ac093f7508c30d46336819d1b",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621423,
+              "cursor": "23128000",
+              "target": "23356445"
+            },
+            {
+              "id": 3,
+              "kind": "script",
+              "label": "lock script 0x72a03efda664bf2d4482a615a8f73af9a9a42721495b9c4042434341c0657b07",
+              "detail": "Scanning subscribed script history\u2026",
+              "startedAt": 1797027621423,
+              "cursor": "23128000",
+              "target": "23356445"
+            }
+          ]
+        },
+        "status": "preparing",
+        "progress": [
+          {
+            "elapsedMs": 2,
+            "message": "Synchronizing collection, authorization and wallet history together. First-time setup may take several minutes\u2026"
+          }
+        ]
+      },
+      {
+        "elapsedMs": 895417,
+        "state": {
+          "phase": "running",
+          "peers": 4,
+          "tip": "23356549",
+          "target": "23356549",
+          "synced": "23356545",
+          "scripts": 3,
+          "startHeight": "22931557",
+          "message": "Synchronizing subscribed scripts\u2026",
+          "error": "",
+          "waits": []
+        },
+        "resume": {
+          "startedAt": 1797027987660,
+          "status": "error",
+          "progress": [
+            {
+              "elapsedMs": 1,
+              "message": "Synchronizing collection, authorization and wallet history together. First-time setup may take several minutes\u2026"
+            },
+            {
+              "elapsedMs": 294684,
+              "message": "Mint history is ready. Verifying available Cells\u2026"
+            },
+            {
+              "elapsedMs": 294684,
+              "message": "Verifying CKB testnet genesis\u2026"
+            },
+            {
+              "elapsedMs": 295104,
+              "message": "Finding the Seedsong Cluster in synchronized chain data\u2026"
+            },
+            {
+              "elapsedMs": 335477,
+              "message": "Verifying the Cluster Cell is still live\u2026"
+            },
+            {
+              "elapsedMs": 353377,
+              "message": "Checking Cluster mint permissions and decoder release\u2026"
+            },
+            {
+              "elapsedMs": 353390,
+              "message": "Requesting the wallet recipient address\u2026"
+            },
+            {
+              "elapsedMs": 353391,
+              "message": "Building record 1 / 1\u2026"
+            },
+            {
+              "elapsedMs": 353391,
+              "message": "Finding the first wallet funding Cell\u2026"
+            },
+            {
+              "elapsedMs": 396480,
+              "message": "Finding a public mint authorization Cell\u2026"
+            },
+            {
+              "elapsedMs": 396480,
+              "message": "Synchronizing the public mint authorization script and querying available Cells\u2026"
+            },
+            {
+              "elapsedMs": 416937,
+              "message": "Verifying public mint authorization Cell 1\u2026"
+            }
+          ],
+          "initialState": {
+            "phase": "running",
+            "peers": 4,
+            "tip": "23356488",
+            "target": "23356488",
+            "synced": "23166000",
+            "scripts": 3,
+            "startHeight": "22931557",
+            "message": "Synchronizing subscribed scripts\u2026",
+            "error": "",
+            "waits": [
+              {
+                "id": 4,
+                "kind": "script",
+                "label": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3",
+                "detail": "Scanning subscribed script history\u2026",
+                "startedAt": 1797027987672,
+                "cursor": "23166000",
+                "target": "23356488"
+              },
+              {
+                "id": 5,
+                "kind": "script",
+                "label": "lock script 0x0a3b54b91af5535f342acc9125cf51f7a3c2888ac093f7508c30d46336819d1b",
+                "detail": "Scanning subscribed script history\u2026",
+                "startedAt": 1797027987673,
+                "cursor": "23165000",
+                "target": "23356488"
+              },
+              {
+                "id": 6,
+                "kind": "script",
+                "label": "lock script 0x72a03efda664bf2d4482a615a8f73af9a9a42721495b9c4042434341c0657b07",
+                "detail": "Scanning subscribed script history\u2026",
+                "startedAt": 1797027987673,
+                "cursor": "23165000",
+                "target": "23356488"
+              }
+            ]
+          },
+          "error": "Signer.prepareTransaction not implemented",
+          "finishedAt": 1797028440503
+        }
+      }
+    ],
+    "progress": [
+      {
+        "elapsedMs": 2,
+        "message": "Synchronizing collection, authorization and wallet history together. First-time setup may take several minutes\u2026"
+      }
+    ],
+    "status": "error",
+    "error": "signal is aborted without reason",
+    "finishedAt": 1797027986499,
+    "cancellationTest": {
+      "elapsedMs": 369936,
+      "status": "error",
+      "error": "signal is aborted without reason",
+      "remainingWaits": 0,
+      "cursorBefore": "23164000",
+      "cursorAfter": "23164000",
+      "clientPhase": "running"
+    },
+    "resume": {
+      "startedAt": 1797027987660,
+      "status": "error",
+      "progress": [
+        {
+          "elapsedMs": 1,
+          "message": "Synchronizing collection, authorization and wallet history together. First-time setup may take several minutes\u2026"
+        },
+        {
+          "elapsedMs": 294684,
+          "message": "Mint history is ready. Verifying available Cells\u2026"
+        },
+        {
+          "elapsedMs": 294684,
+          "message": "Verifying CKB testnet genesis\u2026"
+        },
+        {
+          "elapsedMs": 295104,
+          "message": "Finding the Seedsong Cluster in synchronized chain data\u2026"
+        },
+        {
+          "elapsedMs": 335477,
+          "message": "Verifying the Cluster Cell is still live\u2026"
+        },
+        {
+          "elapsedMs": 353377,
+          "message": "Checking Cluster mint permissions and decoder release\u2026"
+        },
+        {
+          "elapsedMs": 353390,
+          "message": "Requesting the wallet recipient address\u2026"
+        },
+        {
+          "elapsedMs": 353391,
+          "message": "Building record 1 / 1\u2026"
+        },
+        {
+          "elapsedMs": 353391,
+          "message": "Finding the first wallet funding Cell\u2026"
+        },
+        {
+          "elapsedMs": 396480,
+          "message": "Finding a public mint authorization Cell\u2026"
+        },
+        {
+          "elapsedMs": 396480,
+          "message": "Synchronizing the public mint authorization script and querying available Cells\u2026"
+        },
+        {
+          "elapsedMs": 416937,
+          "message": "Verifying public mint authorization Cell 1\u2026"
+        }
+      ],
+      "initialState": {
+        "phase": "running",
+        "peers": 4,
+        "tip": "23356488",
+        "target": "23356488",
+        "synced": "23166000",
+        "scripts": 3,
+        "startHeight": "22931557",
+        "message": "Synchronizing subscribed scripts\u2026",
+        "error": "",
+        "waits": [
+          {
+            "id": 4,
+            "kind": "script",
+            "label": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3",
+            "detail": "Scanning subscribed script history\u2026",
+            "startedAt": 1797027987672,
+            "cursor": "23166000",
+            "target": "23356488"
+          },
+          {
+            "id": 5,
+            "kind": "script",
+            "label": "lock script 0x0a3b54b91af5535f342acc9125cf51f7a3c2888ac093f7508c30d46336819d1b",
+            "detail": "Scanning subscribed script history\u2026",
+            "startedAt": 1797027987673,
+            "cursor": "23165000",
+            "target": "23356488"
+          },
+          {
+            "id": 6,
+            "kind": "script",
+            "label": "lock script 0x72a03efda664bf2d4482a615a8f73af9a9a42721495b9c4042434341c0657b07",
+            "detail": "Scanning subscribed script history\u2026",
+            "startedAt": 1797027987673,
+            "cursor": "23165000",
+            "target": "23356488"
+          }
+        ]
+      },
+      "error": "Signer.prepareTransaction not implemented",
+      "finishedAt": 1797028440503
+    },
+    "warmReady": {
+      "elapsedMs": 14262,
+      "status": "ready"
+    }
+  },
+  "state": {
+    "phase": "running",
+    "peers": 4,
+    "tip": "23356558",
+    "target": "23356558",
+    "synced": "23356558",
+    "scripts": 3,
+    "startHeight": "22931557",
+    "message": "Connected to CKB testnet peers.",
+    "error": "",
+    "waits": []
+  },
+  "notes": [
+    "Chromium via browser MCP, fresh context, localhost:4000, HTTP proxy with loopback bypass.",
+    "Read-only signer used to exercise mint preparation; no signing or broadcast.",
+    "The first preparation was explicitly cancelled to verify cancellation and continuity.",
+    "Initial indexing became ready about 664.6 seconds from the first preparation start, including cancellation and immediate retry.",
+    "The resumed run stopped at Signer.prepareTransaction not implemented, a limitation of the diagnostic readonly signer.",
+    "warmReady measures subscription readiness only, not transaction preparation or on-chain confirmation."
+  ]
+}

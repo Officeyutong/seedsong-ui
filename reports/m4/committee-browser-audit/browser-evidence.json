@@ -1,0 +1,1979 @@
+{
+  "observedAt": "2026-12-11T21:56:18.936Z",
+  "elapsedMs": 197095,
+  "audit": {
+    "startedAt": 1797025981841,
+    "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqf5zct7a5mz3n76aejy9r64r0cpj525pxg4guf2c",
+    "progress": [
+      {
+        "elapsedMs": 2,
+        "message": "Verifying CKB testnet genesis…"
+      },
+      {
+        "elapsedMs": 479,
+        "message": "Finding the Seedsong Cluster in synchronized chain data…"
+      }
+    ],
+    "status": "error",
+    "error": "The light client is still synchronizing the type script (scanned: 22996000, target: 23356235, peers: 4). Keep it connected and retry when the scan catches up.",
+    "finishedAt": 1797026162796
+  },
+  "state": {
+    "phase": "running",
+    "peers": 4,
+    "tip": "23356260",
+    "target": "23356260",
+    "synced": "23009000",
+    "scripts": 1,
+    "startHeight": "22931557",
+    "message": "Synchronizing subscribed scripts…",
+    "error": "",
+    "waits": []
+  },
+  "logs": [
+    {
+      "id": 1,
+      "time": "2026-12-11T21:52:03.745Z",
+      "level": "info",
+      "source": "Decoder",
+      "message": "Loading bundled decoder and documents…"
+    },
+    {
+      "id": 2,
+      "time": "2026-12-11T21:52:03.757Z",
+      "level": "info",
+      "source": "Decoder",
+      "message": "Initializing the music decoder…"
+    },
+    {
+      "id": 3,
+      "time": "2026-12-11T21:52:03.903Z",
+      "level": "info",
+      "source": "Decoder",
+      "message": "Decoder initialized successfully (bundled)."
+    },
+    {
+      "id": 4,
+      "time": "2026-12-11T21:52:40.570Z",
+      "level": "info",
+      "source": "LC",
+      "message": "Scan start set to 22931557 (inclusive)."
+    },
+    {
+      "id": 5,
+      "time": "2026-12-11T21:52:40.571Z",
+      "level": "info",
+      "source": "LC",
+      "message": "Starting testnet light client with 6 WSS peer(s)."
+    },
+    {
+      "id": 6,
+      "time": "2026-12-11T21:52:40.571Z",
+      "level": "info",
+      "source": "LC",
+      "message": "Loading the light-client SDK…"
+    },
+    {
+      "id": 7,
+      "time": "2026-12-11T21:52:41.813Z",
+      "level": "info",
+      "source": "LC",
+      "message": "Acquiring the browser database lock…"
+    },
+    {
+      "id": 8,
+      "time": "2026-12-11T21:52:42.036Z",
+      "level": "info",
+      "source": "LC",
+      "message": "Starting database/network Workers (info logging, WSS)…"
+    },
+    {
+      "id": 9,
+      "time": "2026-12-11T21:52:43.722Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO wasm/light-client-wasm/src/lib.rs:152 Cleaning up invalid matched blocks...",
+      "data": [
+        "%cINFO%c wasm/light-client-wasm/src/lib.rs:152%c Cleaning up invalid matched blocks...",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 10,
+      "time": "2026-12-11T21:52:43.726Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ckb-network-1.0.0/src/network.rs:171 Loading the peer store. This process may take a few seconds to complete.",
+      "data": [
+        "%cINFO%c /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ckb-network-1.0.0/src/network.rs:171%c Loading the peer store. This process may take a few seconds to complete.",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 11,
+      "time": "2026-12-11T21:52:43.754Z",
+      "level": "info",
+      "source": "LC",
+      "message": "Workers started. Verifying testnet genesis…"
+    },
+    {
+      "id": 12,
+      "time": "2026-12-11T21:52:43.805Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:64 LightClient.protocol initialized",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:64%c LightClient.protocol initialized",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 13,
+      "time": "2026-12-11T21:52:44.286Z",
+      "level": "info",
+      "source": "LC",
+      "message": "Testnet genesis verified. Restoring subscriptions…"
+    },
+    {
+      "id": 14,
+      "time": "2026-12-11T21:52:44.370Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: "
+    },
+    {
+      "id": 15,
+      "time": "2026-12-11T21:52:44.370Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 0; verified tip 0; target 0; minimum scan 0; 0 script(s)."
+    },
+    {
+      "id": 16,
+      "time": "2026-12-11T21:52:44.395Z",
+      "level": "info",
+      "source": "LC",
+      "message": "Light client started; waiting for peers and scan progress."
+    },
+    {
+      "id": 17,
+      "time": "2026-12-11T21:52:45.498Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:42 SyncProtocol(3).connected peer=SessionId(1)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:42%c SyncProtocol(3).connected peer=SessionId(1)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 18,
+      "time": "2026-12-11T21:52:45.506Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:91 LightClient(3).connected peer=SessionId(1)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:91%c LightClient(3).connected peer=SessionId(1)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 19,
+      "time": "2026-12-11T21:52:45.815Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:42 SyncProtocol(3).connected peer=SessionId(2)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:42%c SyncProtocol(3).connected peer=SessionId(2)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 20,
+      "time": "2026-12-11T21:52:45.815Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:91 LightClient(3).connected peer=SessionId(2)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:91%c LightClient(3).connected peer=SessionId(2)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 21,
+      "time": "2026-12-11T21:52:46.779Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 22,
+      "time": "2026-12-11T21:52:49.406Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3"
+    },
+    {
+      "id": 23,
+      "time": "2026-12-11T21:52:49.406Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 2; verified tip 0; target 0; minimum scan 0; 0 script(s)."
+    },
+    {
+      "id": 24,
+      "time": "2026-12-11T21:52:49.782Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 25,
+      "time": "2026-12-11T21:52:52.786Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 26,
+      "time": "2026-12-11T21:52:55.790Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 27,
+      "time": "2026-12-11T21:52:58.793Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 28,
+      "time": "2026-12-11T21:53:01.796Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 29,
+      "time": "2026-12-11T21:53:01.843Z",
+      "level": "info",
+      "source": "Mint",
+      "message": "Verifying CKB testnet genesis…"
+    },
+    {
+      "id": 30,
+      "time": "2026-12-11T21:53:02.320Z",
+      "level": "info",
+      "source": "Mint",
+      "message": "Finding the Seedsong Cluster in synchronized chain data…"
+    },
+    {
+      "id": 31,
+      "time": "2026-12-11T21:53:02.374Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "Waiting for type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3 to synchronize (code 0x0bbe768b519d8ea7b96d58f1182eb7e6ef96c541fbd9526975077ee09f049058, args 0xcac704319425b5ba589b62fb4df55307909c77db8a9ee5ead5d3e8bfaaa27abe)."
+    },
+    {
+      "id": 32,
+      "time": "2026-12-11T21:53:02.437Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "Updating 1 subscription(s), first block 22931557, cursor 22931556."
+    },
+    {
+      "id": 33,
+      "time": "2026-12-11T21:53:02.453Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "Subscriptions saved; scanning continues in the background."
+    },
+    {
+      "id": 34,
+      "time": "2026-12-11T21:53:02.461Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3"
+    },
+    {
+      "id": 35,
+      "time": "2026-12-11T21:53:02.461Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 2; verified tip 23356235; target 23356235; minimum scan 22931556; 1 script(s)."
+    },
+    {
+      "id": 36,
+      "time": "2026-12-11T21:53:02.513Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22931556; target 23356235; 2 peer(s)."
+    },
+    {
+      "id": 37,
+      "time": "2026-12-11T21:53:04.799Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 38,
+      "time": "2026-12-11T21:53:05.648Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: ; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; QmQoTR39rBkpZVgLApDGDoFnJ2YDBS9hYeiib1Z6aoAdEf: 0x2/3"
+    },
+    {
+      "id": 39,
+      "time": "2026-12-11T21:53:05.648Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356235; target 23356235; minimum scan 22931556; 1 script(s)."
+    },
+    {
+      "id": 40,
+      "time": "2026-12-11T21:53:05.750Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:42 SyncProtocol(3).connected peer=SessionId(7)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:42%c SyncProtocol(3).connected peer=SessionId(7)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 41,
+      "time": "2026-12-11T21:53:05.824Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:91 LightClient(3).connected peer=SessionId(7)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:91%c LightClient(3).connected peer=SessionId(7)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 42,
+      "time": "2026-12-11T21:53:06.275Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:42 SyncProtocol(3).connected peer=SessionId(8)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:42%c SyncProtocol(3).connected peer=SessionId(8)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 43,
+      "time": "2026-12-11T21:53:06.277Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:91 LightClient(3).connected peer=SessionId(8)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:91%c LightClient(3).connected peer=SessionId(8)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 44,
+      "time": "2026-12-11T21:53:07.814Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 45,
+      "time": "2026-12-11T21:53:10.813Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 46,
+      "time": "2026-12-11T21:53:13.807Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 47,
+      "time": "2026-12-11T21:53:15.803Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:687 finalize 3998 new check points, stop at index 3998, value 0x5c3fd10e6d130456aeaf247485f0f0ad782b9c5d891f6a0db526dc93030a225e",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:687%c finalize 3998 new check points, stop at index 3998, value 0x5c3fd10e6d130456aeaf247485f0f0ad782b9c5d891f6a0db526dc93030a225e",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 48,
+      "time": "2026-12-11T21:53:18.074Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 49,
+      "time": "2026-12-11T21:53:18.154Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22931556; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 50,
+      "time": "2026-12-11T21:53:21.079Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 51,
+      "time": "2026-12-11T21:53:21.278Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; QmQoTR39rBkpZVgLApDGDoFnJ2YDBS9hYeiib1Z6aoAdEf: 0x4/3,0x79/3,0x1/3,0x78/3,0x2/3,0x0/3,0x64/3"
+    },
+    {
+      "id": 52,
+      "time": "2026-12-11T21:53:21.278Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356238; target 23356238; minimum scan 22931556; 1 script(s)."
+    },
+    {
+      "id": 53,
+      "time": "2026-12-11T21:53:24.088Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 54,
+      "time": "2026-12-11T21:53:26.087Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:687 finalize 7679 new check points, stop at index 11677, value 0x63d4c2157eb32de008d0ad4de97f888799563766323d3d12837f3987517909b1",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:687%c finalize 7679 new check points, stop at index 11677, value 0x63d4c2157eb32de008d0ad4de97f888799563766323d3d12837f3987517909b1",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 55,
+      "time": "2026-12-11T21:53:30.750Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 56,
+      "time": "2026-12-11T21:53:33.604Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 57,
+      "time": "2026-12-11T21:53:33.963Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22931556; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 58,
+      "time": "2026-12-11T21:53:36.609Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 59,
+      "time": "2026-12-11T21:53:37.082Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; QmQoTR39rBkpZVgLApDGDoFnJ2YDBS9hYeiib1Z6aoAdEf: 0x4/3,0x79/3,0x1/3,0x78/3,0x2/3,0x0/3,0x64/3"
+    },
+    {
+      "id": 60,
+      "time": "2026-12-11T21:53:37.082Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356238; target 23356238; minimum scan 22931556; 1 script(s)."
+    },
+    {
+      "id": 61,
+      "time": "2026-12-11T21:53:39.615Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 62,
+      "time": "2026-12-11T21:53:42.618Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 63,
+      "time": "2026-12-11T21:53:45.638Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 64,
+      "time": "2026-12-11T21:53:46.089Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/filter/components/block_filters_process.rs:81 ignoring, the start_number of block_filters message 22931557 is not continuous with min_filtered_block_number: 22932000",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/filter/components/block_filters_process.rs:81%c ignoring, the start_number of block_filters message 22931557 is not continuous with min_filtered_block_number: 22932000",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 65,
+      "time": "2026-12-11T21:53:47.263Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/filter/block_filter.rs:74 check_filters_data matched, block_hash: 0x1a7d53a651f231805aa1e4acd6ff07f6fd8b52b9f18d2a617f6717373b94c38f",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/filter/block_filter.rs:74%c check_filters_data matched, block_hash: 0x1a7d53a651f231805aa1e4acd6ff07f6fd8b52b9f18d2a617f6717373b94c38f",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 66,
+      "time": "2026-12-11T21:53:47.271Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 67,
+      "time": "2026-12-11T21:53:48.308Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:134 all matched blocks downloaded, start_number=22932001, blocks_count=1000, matched_count=1",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:134%c all matched blocks downloaded, start_number=22932001, blocks_count=1000, matched_count=1",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 68,
+      "time": "2026-12-11T21:53:48.623Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 69,
+      "time": "2026-12-11T21:53:49.811Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22935000; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 70,
+      "time": "2026-12-11T21:53:51.627Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 71,
+      "time": "2026-12-11T21:53:52.930Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; QmQoTR39rBkpZVgLApDGDoFnJ2YDBS9hYeiib1Z6aoAdEf: 0x4/3,0x79/3,0x1/3,0x78/3,0x2/3,0x0/3,0x64/3"
+    },
+    {
+      "id": 72,
+      "time": "2026-12-11T21:53:52.930Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356241; target 23356241; minimum scan 22938000; 1 script(s)."
+    },
+    {
+      "id": 73,
+      "time": "2026-12-11T21:53:54.629Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 74,
+      "time": "2026-12-11T21:53:54.982Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/filter/components/block_filters_process.rs:81 ignoring, the start_number of block_filters message 22938001 is not continuous with min_filtered_block_number: 22939000",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/filter/components/block_filters_process.rs:81%c ignoring, the start_number of block_filters message 22938001 is not continuous with min_filtered_block_number: 22939000",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 75,
+      "time": "2026-12-11T21:53:57.632Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 76,
+      "time": "2026-12-11T21:54:00.634Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 77,
+      "time": "2026-12-11T21:54:03.637Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 78,
+      "time": "2026-12-11T21:54:05.631Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22946000; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 79,
+      "time": "2026-12-11T21:54:06.225Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/filter/components/block_filters_process.rs:81 ignoring, the start_number of block_filters message 22946001 is not continuous with min_filtered_block_number: 22947000",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/filter/components/block_filters_process.rs:81%c ignoring, the start_number of block_filters message 22946001 is not continuous with min_filtered_block_number: 22947000",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 80,
+      "time": "2026-12-11T21:54:06.684Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 81,
+      "time": "2026-12-11T21:54:08.750Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; QmQoTR39rBkpZVgLApDGDoFnJ2YDBS9hYeiib1Z6aoAdEf: 0x4/3,0x79/3,0x1/3,0x78/3,0x2/3,0x0/3,0x64/3"
+    },
+    {
+      "id": 82,
+      "time": "2026-12-11T21:54:08.750Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356243; target 23356243; minimum scan 22949000; 1 script(s)."
+    },
+    {
+      "id": 83,
+      "time": "2026-12-11T21:54:09.645Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 84,
+      "time": "2026-12-11T21:54:12.647Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 85,
+      "time": "2026-12-11T21:54:15.650Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 86,
+      "time": "2026-12-11T21:54:18.653Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 87,
+      "time": "2026-12-11T21:54:21.454Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22958000; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 88,
+      "time": "2026-12-11T21:54:21.664Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 89,
+      "time": "2026-12-11T21:54:24.403Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; QmQoTR39rBkpZVgLApDGDoFnJ2YDBS9hYeiib1Z6aoAdEf: 0x4/3,0x79/3,0x1/3,0x78/3,0x2/3,0x0/3,0x64/3"
+    },
+    {
+      "id": 90,
+      "time": "2026-12-11T21:54:24.403Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356244; target 23356244; minimum scan 22959000; 1 script(s)."
+    },
+    {
+      "id": 91,
+      "time": "2026-12-11T21:54:24.703Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 92,
+      "time": "2026-12-11T21:54:27.664Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 93,
+      "time": "2026-12-11T21:54:30.667Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 94,
+      "time": "2026-12-11T21:54:33.670Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 95,
+      "time": "2026-12-11T21:54:36.514Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22962783; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 96,
+      "time": "2026-12-11T21:54:36.673Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 97,
+      "time": "2026-12-11T21:54:39.404Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; QmQoTR39rBkpZVgLApDGDoFnJ2YDBS9hYeiib1Z6aoAdEf: 0x4/3,0x79/3,0x1/3,0x78/3,0x2/3,0x0/3,0x64/3"
+    },
+    {
+      "id": 98,
+      "time": "2026-12-11T21:54:39.404Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356244; target 23356244; minimum scan 22963683; 1 script(s)."
+    },
+    {
+      "id": 99,
+      "time": "2026-12-11T21:54:39.681Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 100,
+      "time": "2026-12-11T21:54:42.678Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 101,
+      "time": "2026-12-11T21:54:45.681Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 102,
+      "time": "2026-12-11T21:54:48.684Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 103,
+      "time": "2026-12-11T21:54:51.688Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 104,
+      "time": "2026-12-11T21:54:52.356Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22972000; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 105,
+      "time": "2026-12-11T21:54:54.456Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmPcJY2gZLUm66szYA9QaG1P3rzwseWCMgbj6AyNCyW4G2: 0x4/3,0x0/3,0x78/3,0x64/3,0x79/3,0x2/3,0x1/3; QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; QmQoTR39rBkpZVgLApDGDoFnJ2YDBS9hYeiib1Z6aoAdEf: 0x4/3,0x79/3,0x1/3,0x78/3,0x2/3,0x0/3,0x64/3"
+    },
+    {
+      "id": 106,
+      "time": "2026-12-11T21:54:54.456Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356246; target 23356246; minimum scan 22973000; 1 script(s)."
+    },
+    {
+      "id": 107,
+      "time": "2026-12-11T21:54:54.692Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 108,
+      "time": "2026-12-11T21:54:56.659Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/filter/block_filter.rs:74 check_filters_data matched, block_hash: 0xd25c97691576c4913472d131cc57c9bdf8fbcf04332e06febbe4e991d97062a7",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/filter/block_filter.rs:74%c check_filters_data matched, block_hash: 0xd25c97691576c4913472d131cc57c9bdf8fbcf04332e06febbe4e991d97062a7",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 109,
+      "time": "2026-12-11T21:54:56.743Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 110,
+      "time": "2026-12-11T21:54:57.718Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 111,
+      "time": "2026-12-11T21:54:58.168Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:134 all matched blocks downloaded, start_number=22973451, blocks_count=355, matched_count=1",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:134%c all matched blocks downloaded, start_number=22973451, blocks_count=355, matched_count=1",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 112,
+      "time": "2026-12-11T21:54:58.647Z",
+      "level": "warn",
+      "source": "LC WASM",
+      "message": "WARN light-client-lib/src/protocols/light_client/mod.rs:519 peer SessionId(1): reach timeout",
+      "data": [
+        "%cWARN%c light-client-lib/src/protocols/light_client/mod.rs:519%c peer SessionId(1): reach timeout",
+        "color: white; padding: 0 3px; background: orange;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 113,
+      "time": "2026-12-11T21:54:58.648Z",
+      "level": "warn",
+      "source": "LC WASM",
+      "message": "WARN light-client-lib/src/protocols/light_client/mod.rs:519 peer SessionId(7): reach timeout",
+      "data": [
+        "%cWARN%c light-client-lib/src/protocols/light_client/mod.rs:519%c peer SessionId(7): reach timeout",
+        "color: white; padding: 0 3px; background: orange;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 114,
+      "time": "2026-12-11T21:54:58.654Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:46 SyncProtocol.disconnected peer=SessionId(1)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:46%c SyncProtocol.disconnected peer=SessionId(1)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 115,
+      "time": "2026-12-11T21:54:58.654Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:46 SyncProtocol.disconnected peer=SessionId(7)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:46%c SyncProtocol.disconnected peer=SessionId(7)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 116,
+      "time": "2026-12-11T21:54:58.655Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:102 LightClient.disconnected peer=SessionId(1)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:102%c LightClient.disconnected peer=SessionId(1)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 117,
+      "time": "2026-12-11T21:54:58.655Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:102 LightClient.disconnected peer=SessionId(7)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:102%c LightClient.disconnected peer=SessionId(7)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 118,
+      "time": "2026-12-11T21:54:58.679Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3"
+    },
+    {
+      "id": 119,
+      "time": "2026-12-11T21:54:58.679Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 2; verified tip 23356247; target 23356247; minimum scan 22973805; 1 script(s)."
+    },
+    {
+      "id": 120,
+      "time": "2026-12-11T21:55:00.696Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 121,
+      "time": "2026-12-11T21:55:02.536Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:42 SyncProtocol(3).connected peer=SessionId(9)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:42%c SyncProtocol(3).connected peer=SessionId(9)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 122,
+      "time": "2026-12-11T21:55:02.537Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:91 LightClient(3).connected peer=SessionId(9)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:91%c LightClient(3).connected peer=SessionId(9)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 123,
+      "time": "2026-12-11T21:55:02.908Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; Qmd41MaByDprkC5gP1XBKgamZ9DTLNk37zbPgwtiWCzRV6: 0x2/3; QmQMjFrNGaphzfHin3mbYybbJcFMDUihKAcknquYvm9J3W: 0x64/3,0x0/3,0x4/3,0x78/3,0x2/3,0x79/3,0x1/3"
+    },
+    {
+      "id": 124,
+      "time": "2026-12-11T21:55:02.908Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356248; target 23356248; minimum scan 22974716; 1 script(s)."
+    },
+    {
+      "id": 125,
+      "time": "2026-12-11T21:55:02.952Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:42 SyncProtocol(3).connected peer=SessionId(10)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:42%c SyncProtocol(3).connected peer=SessionId(10)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 126,
+      "time": "2026-12-11T21:55:02.952Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:91 LightClient(3).connected peer=SessionId(10)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:91%c LightClient(3).connected peer=SessionId(10)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 127,
+      "time": "2026-12-11T21:55:03.699Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 128,
+      "time": "2026-12-11T21:55:06.702Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 129,
+      "time": "2026-12-11T21:55:08.237Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22975990; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 130,
+      "time": "2026-12-11T21:55:09.704Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 131,
+      "time": "2026-12-11T21:55:12.708Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 132,
+      "time": "2026-12-11T21:55:15.710Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 133,
+      "time": "2026-12-11T21:55:18.714Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 134,
+      "time": "2026-12-11T21:55:18.752Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; Qmd41MaByDprkC5gP1XBKgamZ9DTLNk37zbPgwtiWCzRV6: 0x2/3,0x1/3,0x79/3,0x4/3,0x64/3,0x78/3,0x0/3; QmQMjFrNGaphzfHin3mbYybbJcFMDUihKAcknquYvm9J3W: 0x64/3,0x0/3,0x4/3,0x78/3,0x2/3,0x79/3,0x1/3"
+    },
+    {
+      "id": 135,
+      "time": "2026-12-11T21:55:18.752Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356249; target 23356249; minimum scan 22979000; 1 script(s)."
+    },
+    {
+      "id": 136,
+      "time": "2026-12-11T21:55:21.717Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 137,
+      "time": "2026-12-11T21:55:24.098Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22982000; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 138,
+      "time": "2026-12-11T21:55:24.721Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 139,
+      "time": "2026-12-11T21:55:27.726Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 140,
+      "time": "2026-12-11T21:55:30.731Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 141,
+      "time": "2026-12-11T21:55:33.734Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 142,
+      "time": "2026-12-11T21:55:34.546Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; Qmd41MaByDprkC5gP1XBKgamZ9DTLNk37zbPgwtiWCzRV6: 0x2/3,0x1/3,0x79/3,0x4/3,0x64/3,0x78/3,0x0/3; QmQMjFrNGaphzfHin3mbYybbJcFMDUihKAcknquYvm9J3W: 0x64/3,0x0/3,0x4/3,0x78/3,0x2/3,0x79/3,0x1/3"
+    },
+    {
+      "id": 143,
+      "time": "2026-12-11T21:55:34.546Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356251; target 23356251; minimum scan 22987173; 1 script(s)."
+    },
+    {
+      "id": 144,
+      "time": "2026-12-11T21:55:36.737Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 145,
+      "time": "2026-12-11T21:55:39.133Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22988000; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 146,
+      "time": "2026-12-11T21:55:39.745Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 147,
+      "time": "2026-12-11T21:55:42.770Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 148,
+      "time": "2026-12-11T21:55:45.750Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 149,
+      "time": "2026-12-11T21:55:46.188Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/filter/components/block_filters_process.rs:81 ignoring, the start_number of block_filters message 22991001 is not continuous with min_filtered_block_number: 22992000",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/filter/components/block_filters_process.rs:81%c ignoring, the start_number of block_filters message 22991001 is not continuous with min_filtered_block_number: 22992000",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 150,
+      "time": "2026-12-11T21:55:48.755Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 151,
+      "time": "2026-12-11T21:55:50.073Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; Qmd41MaByDprkC5gP1XBKgamZ9DTLNk37zbPgwtiWCzRV6: 0x2/3,0x1/3,0x79/3,0x4/3,0x64/3,0x78/3,0x0/3; QmQMjFrNGaphzfHin3mbYybbJcFMDUihKAcknquYvm9J3W: 0x64/3,0x0/3,0x4/3,0x78/3,0x2/3,0x79/3,0x1/3"
+    },
+    {
+      "id": 152,
+      "time": "2026-12-11T21:55:50.073Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356255; target 23356255; minimum scan 22993205; 1 script(s)."
+    },
+    {
+      "id": 153,
+      "time": "2026-12-11T21:55:51.871Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 154,
+      "time": "2026-12-11T21:55:54.341Z",
+      "level": "info",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3: cursor 22994000; target 23356235; 4 peer(s)."
+    },
+    {
+      "id": 155,
+      "time": "2026-12-11T21:55:54.873Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 156,
+      "time": "2026-12-11T21:55:56.286Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/filter/components/block_filters_process.rs:81 ignoring, the start_number of block_filters message 22994001 is not continuous with min_filtered_block_number: 22994453",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/filter/components/block_filters_process.rs:81%c ignoring, the start_number of block_filters message 22994001 is not continuous with min_filtered_block_number: 22994453",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 157,
+      "time": "2026-12-11T21:55:57.877Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 158,
+      "time": "2026-12-11T21:56:00.880Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 159,
+      "time": "2026-12-11T21:56:02.756Z",
+      "level": "warn",
+      "source": "LC scripts",
+      "message": "type script 0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3 is still scanning after 180 seconds; retry when it catches up."
+    },
+    {
+      "id": 160,
+      "time": "2026-12-11T21:56:03.883Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 161,
+      "time": "2026-12-11T21:56:06.886Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 162,
+      "time": "2026-12-11T21:56:09.404Z",
+      "level": "info",
+      "source": "LC relay",
+      "message": "Active RelayV3 connections: 0. Protocols: QmT6DFfm18wtbJz3y4aPNn3ac86N4d4p4xtfQRRPf73frC: 0x4/3,0x78/3,0x64/3,0x0/3,0x2/3,0x79/3,0x1/3; QmTt6HeNakL8Fpmevrhdna7J4NzEMf9pLchf1CXtmtSrwb: 0x1/3,0x0/3,0x64/3,0x2/3,0x4/3,0x78/3,0x79/3; Qmd41MaByDprkC5gP1XBKgamZ9DTLNk37zbPgwtiWCzRV6: 0x2/3,0x1/3,0x79/3,0x4/3,0x64/3,0x78/3,0x0/3; QmQMjFrNGaphzfHin3mbYybbJcFMDUihKAcknquYvm9J3W: 0x64/3,0x0/3,0x4/3,0x78/3,0x2/3,0x79/3,0x1/3"
+    },
+    {
+      "id": 163,
+      "time": "2026-12-11T21:56:09.404Z",
+      "level": "info",
+      "source": "LC sync",
+      "message": "Peers 4; verified tip 23356260; target 23356260; minimum scan 23005000; 1 script(s)."
+    },
+    {
+      "id": 164,
+      "time": "2026-12-11T21:56:09.889Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 165,
+      "time": "2026-12-11T21:56:10.695Z",
+      "level": "warn",
+      "source": "LC WASM",
+      "message": "WARN light-client-lib/src/protocols/light_client/mod.rs:519 peer SessionId(10): reach timeout",
+      "data": [
+        "%cWARN%c light-client-lib/src/protocols/light_client/mod.rs:519%c peer SessionId(10): reach timeout",
+        "color: white; padding: 0 3px; background: orange;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 166,
+      "time": "2026-12-11T21:56:10.695Z",
+      "level": "warn",
+      "source": "LC WASM",
+      "message": "WARN light-client-lib/src/protocols/light_client/mod.rs:519 peer SessionId(9): reach timeout",
+      "data": [
+        "%cWARN%c light-client-lib/src/protocols/light_client/mod.rs:519%c peer SessionId(9): reach timeout",
+        "color: white; padding: 0 3px; background: orange;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 167,
+      "time": "2026-12-11T21:56:10.701Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:46 SyncProtocol.disconnected peer=SessionId(9)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:46%c SyncProtocol.disconnected peer=SessionId(9)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 168,
+      "time": "2026-12-11T21:56:10.701Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:46 SyncProtocol.disconnected peer=SessionId(10)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:46%c SyncProtocol.disconnected peer=SessionId(10)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 169,
+      "time": "2026-12-11T21:56:10.701Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:102 LightClient.disconnected peer=SessionId(9)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:102%c LightClient.disconnected peer=SessionId(9)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 170,
+      "time": "2026-12-11T21:56:10.701Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:102 LightClient.disconnected peer=SessionId(10)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:102%c LightClient.disconnected peer=SessionId(10)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 171,
+      "time": "2026-12-11T21:56:12.319Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:42 SyncProtocol(3).connected peer=SessionId(11)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:42%c SyncProtocol(3).connected peer=SessionId(11)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 172,
+      "time": "2026-12-11T21:56:12.320Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:91 LightClient(3).connected peer=SessionId(11)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:91%c LightClient(3).connected peer=SessionId(11)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 173,
+      "time": "2026-12-11T21:56:12.728Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/synchronizer.rs:42 SyncProtocol(3).connected peer=SessionId(12)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/synchronizer.rs:42%c SyncProtocol(3).connected peer=SessionId(12)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 174,
+      "time": "2026-12-11T21:56:12.729Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/protocols/light_client/mod.rs:91 LightClient(3).connected peer=SessionId(12)",
+      "data": [
+        "%cINFO%c light-client-lib/src/protocols/light_client/mod.rs:91%c LightClient(3).connected peer=SessionId(12)",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 175,
+      "time": "2026-12-11T21:56:12.891Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 176,
+      "time": "2026-12-11T21:56:15.894Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    },
+    {
+      "id": 177,
+      "time": "2026-12-11T21:56:18.897Z",
+      "level": "info",
+      "source": "LC WASM",
+      "message": "INFO light-client-lib/src/utils/network.rs:16 in prove_or_download-matched blocks",
+      "data": [
+        "%cINFO%c light-client-lib/src/utils/network.rs:16%c in prove_or_download-matched blocks",
+        "color: white; padding: 0 3px; background: green;",
+        "font-weight: bold; color: inherit",
+        "background: inherit; color: inherit"
+      ]
+    }
+  ],
+  "test": {
+    "type": "cold-browser-readonly-mint-preparation",
+    "uiCommit": "7db3d3ea61f414469323672d572cc0c7fde3230e",
+    "url": "http://127.0.0.1:4000",
+    "proxy": "http://192.168.15.1:2345 with localhost/127.0.0.1 bypass",
+    "browser": "Chromium via browser MCP",
+    "signer": "SignerCkbScriptReadonly, known public testnet address",
+    "limitations": [
+      "No wallet secret or signer authorization was available in the fresh context. prepareMint was invoked through the page module using the production API and a readonly signer.",
+      "No signing, broadcasting or new on-chain mint took place.",
+      "Listening Room was tested while the scan was running; timing is one observed run under the configured proxy, not a general benchmark."
+    ]
+  },
+  "listening": {
+    "covers": "14 blob-backed images observed",
+    "audio": "blob WAV, media readyState 4",
+    "ratings": "Visible 4-star label selected; direct forced click on visually hidden input failed in automation",
+    "markdown": "Downloaded Markdown contained 1/100 tracks and 4/5, DNA and comment",
+    "persistence": "Same comment restored in a second page in the same isolated context",
+    "syntheticFeedback": true
+  }
+}

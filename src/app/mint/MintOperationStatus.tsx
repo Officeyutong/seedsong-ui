@@ -13,7 +13,13 @@ import {
 import { openLogPanel } from "../diagnostics/logs";
 import { chainRuntime } from "../chain/runtime";
 
-export default function MintOperationStatus({ step }: { step: string }) {
+export default function MintOperationStatus({
+    step,
+    onCancel,
+}: {
+    step: string;
+    onCancel?: () => void;
+}) {
     const chain = useSyncExternalStore(chainRuntime.subscribe, chainRuntime.getSnapshot);
     const [startedAt] = useState(Date.now);
     const [now, setNow] = useState(Date.now);
@@ -112,6 +118,7 @@ export default function MintOperationStatus({ step }: { step: string }) {
                 </Stack>
             </DialogContent>
             <DialogActions>
+                {onCancel && <Button onClick={onCancel}>Cancel preparation</Button>}
                 <Button onClick={openLogPanel}>View logs</Button>
             </DialogActions>
         </Dialog>

@@ -1,3 +1,4 @@
+import { subscriptionUpdates } from "./subscriptions";
 import { ccc } from "@ckb-ccc/core";
 import type { LightClient } from "@nervosnetwork/ckb-light-client-js";
 import { networkConfig, readPeers, TESTNET_GENESIS } from "./config";
@@ -5,13 +6,13 @@ import { depGroupPoints } from "./codec";
 import { errorMessage } from "../common/errors";
 import { logInfo, logWarn, logError } from "../diagnostics/logs";
 import {
-    needsScanReset,
+    scanCursor,
     parseStartHeight,
     readStartHeightInput,
-    scanCursor,
     SCAN_ORIGINS_KEY,
     START_HEIGHT_KEY,
 } from "./scan";
+import { MINT_DEPLOYMENT_SCRIPTS, type ScriptSubscription } from "./mintScripts";
 import { createWaitTracker } from "./waits";
 import type { ChainWait, WaitHandle } from "./waits";
 export interface ChainState {
@@ -125,10 +126,7 @@ class ChainRuntime {
         this.update({ startHeight: height });
         logInfo("LC", `Scan start set to ${height} (inclusive).`);
     }
-    private async configureScripts(
-        node: LightClient,
-        requested?: { script: ccc.Script; scriptType: "lock" | "type" },
-    ) {
+    private async configureScripts(node: LightClient, requested?: ScriptSubscription[]) {
         let origins: Record<string, string> = {};
         try {
             const saved: unknown = JSON.parse(localStorage.getItem(SCAN_ORIGINS_KEY) ?? "{}");
@@ -139,28 +137,18 @@ class ChainRuntime {
         }
         const height = this.state.startHeight;
         const existing = await deadline(node.getScripts());
-        const entries = requested
-            ? [
-                  {
-                      ...requested,
-                      blockNumber: existing.find(
-                          (item) =>
-                              item.scriptType === requested.scriptType &&
-                              ccc.Script.from(item.script).eq(requested.script),
-                      )?.blockNumber,
-                  },
-              ]
-            : existing;
-        const updates = [];
-        for (const entry of entries) {
-            const key = `${entry.scriptType}:${ccc.Script.from(entry.script).hash()}`;
-            if (
-                entry.blockNumber === undefined ||
-                needsScanReset(entry.blockNumber, origins[key], height)
-            )
-                updates.push({ ...entry, blockNumber: scanCursor(height) });
-            origins[key] = height.toString();
-        }
+        const entries = requested ?? [
+            ...existing.map((entry) => ({ ...entry, script: ccc.Script.from(entry.script) })),
+            ...MINT_DEPLOYMENT_SCRIPTS,
+        ];
+        const planned = subscriptionUpdates(
+            existing.map((entry) => ({ ...entry, script: ccc.Script.from(entry.script) })),
+            entries,
+            origins,
+            height,
+        );
+        const updates = planned.updates;
+        origins = planned.origins;
         if (this.node !== node) throw new DOMException("Light client stopped", "AbortError");
         if (updates.length) {
             logInfo(
@@ -365,6 +353,44 @@ class ChainRuntime {
         this.refreshing = work;
         return work;
     }
+    /** Register together before waiting so a cold scan can cover every mint dependency. */
+    async registerScripts(entries: ScriptSubscription[]) {
+        const node = await this.start();
+        const add = this.scripts.catch(() => {}).then(() => this.configureScripts(node, entries));
+        this.scripts = add;
+        await add;
+    }
+    async waitForScripts(entries: ScriptSubscription[], signal?: AbortSignal) {
+        signal?.throwIfAborted();
+        await this.registerScripts(entries);
+        signal?.throwIfAborted();
+        const cancelled = new AbortController();
+        const combined = signal ? AbortSignal.any([signal, cancelled.signal]) : cancelled.signal;
+        try {
+            await Promise.all(
+                entries.map(async (entry) => {
+                    const wait = this.waits.begin(
+                        "script",
+                        entry.scriptType + " script " + entry.script.hash(),
+                    );
+                    try {
+                        await this.syncScriptWithWait(
+                            entry.script,
+                            entry.scriptType,
+                            wait,
+                            combined,
+                            Infinity,
+                            true,
+                        );
+                    } finally {
+                        wait.finish();
+                    }
+                }),
+            );
+        } finally {
+            cancelled.abort();
+        }
+    }
     async syncScript(
         scriptLike: ccc.ScriptLike,
         scriptType: "lock" | "type",
@@ -383,6 +409,8 @@ class ChainRuntime {
         scriptType: "lock" | "type",
         wait: WaitHandle,
         signal?: AbortSignal,
+        timeoutMs = 180_000,
+        registered = false,
     ): Promise<LightClient> {
         const node = await this.start();
         const script = ccc.Script.from(scriptLike);
@@ -393,12 +421,14 @@ class ChainRuntime {
         );
         wait.update({ detail: "Registering the script subscription…" });
         // Serialize subscription changes; retain progress when coverage is sufficient.
-        const add = this.scripts
-            .catch(() => {})
-            .then(() => this.configureScripts(node, { script, scriptType }));
-        this.scripts = add;
-        await add;
-        const expires = Date.now() + 180_000;
+        if (!registered) {
+            const add = this.scripts
+                .catch(() => {})
+                .then(() => this.configureScripts(node, [{ script, scriptType }]));
+            this.scripts = add;
+            await add;
+        }
+        const expires = Date.now() + timeoutMs;
         let lastReport = 0;
         let requiredTarget: bigint | undefined;
         let cursor: bigint | undefined;

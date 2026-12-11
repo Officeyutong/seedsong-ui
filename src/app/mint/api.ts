@@ -13,7 +13,7 @@ import {
 } from "./publicMint";
 import type { PublicMintProof } from "./publicMint";
 
-import { getChainClient, type LightClientCkb } from "../chain/client";
+import { getChainClient, LightClientCkb } from "../chain/client";
 import { addFundingInput, sameOutput, transactionFromBytes } from "../chain/codec";
 import { completeMintFee } from "./fee";
 
@@ -123,6 +123,18 @@ export async function prepareMint(
         logInfo("Mint", message);
         options.onProgress?.(message);
     };
+    if (client instanceof LightClientCkb) {
+        progress(
+            "Synchronizing collection, authorization and wallet history together. First-time setup may take several minutes…",
+        );
+        const addresses = await signer.getAddressObjs();
+        cancelled(options.signal);
+        await client.prepareMintScripts(
+            addresses.map((address) => address.script),
+            options.signal,
+        );
+        progress("Mint history is ready. Verifying available Cells…");
+    }
     progress("Verifying CKB testnet genesis…");
     await requireTestnet(client);
     progress("Finding the Seedsong Cluster in synchronized chain data…");

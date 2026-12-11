@@ -1,6 +1,7 @@
 import { ccc } from "@ckb-ccc/core";
 import { TESTNET_SCRIPTS, type ClientCollectableSearchKeyLike } from "@ckb-ccc/core/advancedBarrel";
 import { logInfo } from "../diagnostics/logs";
+import { mintSubscriptions } from "./mintScripts";
 import { LIGHT_CLIENT_URL } from "./config";
 import { pause, deadline, chainRuntime } from "./runtime";
 type Runtime = Pick<typeof chainRuntime, "start" | "syncScript" | "transaction" | "dependencies">;
@@ -15,6 +16,11 @@ export class LightClientCkb extends ccc.Client {
                 if (chainRuntime.getSnapshot().phase === "idle")
                     this.cache = new ccc.ClientCacheMemory();
             });
+    }
+    async prepareMintScripts(locks: ccc.Script[], signal?: AbortSignal) {
+        // The concrete singleton owns the shared subscriptions and cancellation.
+        if (this.runtime !== chainRuntime) return;
+        await chainRuntime.waitForScripts(mintSubscriptions(locks), signal);
     }
     get url() {
         return LIGHT_CLIENT_URL;

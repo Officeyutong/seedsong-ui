@@ -28,6 +28,8 @@ import {
 import BusyButton from "../common/BusyButton";
 import { download, nextPaint } from "../common/download";
 import { abortable } from "../chain/runtime";
+import { chainRuntime } from "../chain/runtime";
+import { mintSubscriptions } from "../chain/mintScripts";
 import { getChainClient } from "../chain/client";
 import type { DecoderSession } from "../decoder/engine";
 import {
@@ -111,6 +113,29 @@ function Records({ records }: { records: { dna: string; sporeId: string }[] }) {
 function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
     const { open, close, disconnect, client, signerInfo, wallet, isOpen } = ccc.useCcc();
     const signer = signerInfo?.signer;
+    useEffect(() => {
+        if (!signer || signer.client !== getChainClient()) return;
+        let active = true;
+        void signer
+            .getAddressObjs()
+            .then((addresses) => {
+                if (active)
+                    return chainRuntime.registerScripts(
+                        mintSubscriptions(addresses.map((a) => a.script)),
+                    );
+            })
+            .catch((error) => {
+                if (active)
+                    logWarn(
+                        "Mint",
+                        "Could not prepare subscriptions early: " + errorMessage(error),
+                    );
+            });
+        return () => {
+            active = false;
+        };
+    }, [signer]);
+
     const [mode, setMode] = useState<"single" | "batch">("single");
     const [count, setCount] = useState(50);
     const [batch, setBatch] = useState("");
@@ -401,6 +426,11 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                         {busy && (
                             <MintOperationStatus
                                 key={phase}
+                                onCancel={
+                                    phase === "prepare"
+                                        ? () => controller.current?.abort()
+                                        : undefined
+                                }
                                 step={progress || `Running ${phase}…`}
                             />
                         )}
