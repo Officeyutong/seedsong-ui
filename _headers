@@ -1,6 +1,9 @@
-# Cloudflare Pages parses this file from the deployed static output root.
-# Vite copies public/_headers to dist/_headers; publish the contents of dist/.
-# Apply isolation to the HTML document and every Worker/static asset.
+# Static assets and Workers use the same embedder policy in both modes.
 /*
-  Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
+/
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+/index.html
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+/p2p/*
+  Cross-Origin-Opener-Policy: same-origin
