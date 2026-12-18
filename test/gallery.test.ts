@@ -86,7 +86,7 @@ test("gallery rejects repeated pagination cursors instead of publishing an incom
                 findCellsPagedNoCache: async () => ({ cells: [cell()], lastCursor: "0x01" }),
             },
         ),
-        /repeated gallery cursor/,
+        /repeated collection cursor/,
     );
 });
 

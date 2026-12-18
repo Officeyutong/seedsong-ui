@@ -56,6 +56,8 @@ jobs:
         run: |
           npm run build
           test -s dist/index.html
+          test -s dist/p2p/index.html
+          cmp dist/index.html dist/p2p/index.html
           test -s dist/_headers
           cmp public/_headers dist/_headers
 

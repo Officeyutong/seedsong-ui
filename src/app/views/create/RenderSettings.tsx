@@ -27,9 +27,6 @@ export default function RenderSettings({ value, onChange }: Props) {
                 <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                     <TuneRounded fontSize="small" />
                     <Typography variant="body2">Sound settings</Typography>
-                    <Typography variant="caption" color="text.secondary">
-                        Keeps your DNA unchanged
-                    </Typography>
                 </Stack>
             </AccordionSummary>
             <AccordionDetails>

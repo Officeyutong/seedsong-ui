@@ -12,6 +12,7 @@ import {
     verifyRecords,
     resubmitMint,
 } from "../src/app/mint/api";
+import { RpcCkb } from "../src/app/chain/client";
 import type { LightClientCkb } from "../src/app/chain/client";
 import { transactionFromBytes } from "../src/app/chain/codec";
 import type { MintPlan, MintReceipt, MintRecord } from "../src/app/mint/api";
@@ -432,4 +433,37 @@ test("rejecting spent funding releases only its live authorization reservation",
     assert.equal(await client.cache.isUnusable(authorization.outPoint), false);
     assert.equal(await client.cache.isUnusable(unrelated), true);
     assert.equal(await client.cache.isUnusable({ txHash: receipt.txHash, index: 0 }), true);
+});
+
+test("RPC submission persists node acceptance and distinguishes pending, rejected and committed", async () => {
+    const { plan } = submissionFixture();
+    const fixtureClient = plan.client as LightClientCkb;
+    const client = new RpcCkb("https://example.invalid/");
+    client.getHeaderByNumber = fixtureClient.getHeaderByNumber;
+    client.getCellLiveOnChain = fixtureClient.getCellLiveOnChain;
+    client.sendTransaction = fixtureClient.sendTransaction;
+    plan.client = client;
+    plan.signer.client = client;
+    plan.transport = "rpc";
+    const saved: MintReceipt[] = [];
+    const receipt = await signAndSubmitMint(plan, { persist: (value) => saved.push(value) });
+    assert.deepEqual(
+        saved.map((r) => r.status),
+        ["signed", "submitted"],
+    );
+    assert.equal(receipt.transport, "rpc");
+    client.fetchTransactionStatus = async () => ({ transaction: plan.tx, status: "pending" });
+    assert.equal((await checkMint(receipt, client)).status, "submitted");
+    client.fetchTransactionStatus = async () => ({
+        transaction: plan.tx,
+        status: "rejected",
+        reason: "Validation failure",
+    });
+    const rejected = await checkMint(receipt, client);
+    assert.equal(rejected.status, "rejected");
+    assert.match(rejected.message!, /Validation failure/);
+    client.fetchTransactionStatus = async () => ({ transaction: plan.tx, status: "committed" });
+    assert.equal((await checkMint(receipt, client)).status, "committed");
+    client.fetchTransactionStatus = async () => undefined;
+    assert.equal((await checkMint(receipt, client)).status, "unknown");
 });

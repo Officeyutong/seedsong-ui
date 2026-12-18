@@ -99,7 +99,7 @@ export default function GalleryView({ decoder, sourceBusy, mintBusy, ensemble }:
                     <Typography color="text.secondary" sx={{ mt: 1 }}>
                         {ensemble
                             ? "Choose a conductor and up to three other records from your wallet. The conductor sets the key, tempo and chords."
-                            : "Seedsong records held by your connected testnet wallet, read through the light client."}
+                            : "Browse the records in your connected wallet."}
                     </Typography>
                 </Box>
                 <Paper variant="outlined" sx={{ p: 3 }}>
@@ -171,11 +171,6 @@ export default function GalleryView({ decoder, sourceBusy, mintBusy, ensemble }:
                                 {progress}
                             </Typography>
                         )}
-                        <Typography variant="caption" color="text.secondary">
-                            First-time wallet synchronization can take several minutes. For funds or
-                            records older than the configured scan start, choose an earlier height
-                            in Settings and reconnect.
-                        </Typography>
                     </Stack>
                 </Paper>
                 {error && <ErrorNotice error={error} context="Could not load your collection" />}

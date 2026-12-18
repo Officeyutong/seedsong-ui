@@ -59,7 +59,7 @@ test("DNA, wizard, SVG, real Worker WAV, and downloads work together", async ({ 
     await input.fill("00".repeat(32));
     await expect(page.getByText("DNA or sound settings have changed")).toBeVisible();
     await expect(page.getByRole("button", { name: "WAV", exact: true })).toBeDisabled();
-    await page.getByRole("tab", { name: "Guide" }).click();
+    await page.getByRole("button", { name: "Open guide" }).click();
     await expect(page.getByRole("heading", { name: "One DNA. One creation." })).toBeVisible();
     await page.getByRole("tab", { name: "Create", exact: true }).click();
     await expect(input).toHaveValue("00".repeat(32));

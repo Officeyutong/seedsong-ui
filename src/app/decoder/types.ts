@@ -16,7 +16,7 @@ export interface DecoderDocuments {
 }
 export interface DecoderReference {
     source: "bundled" | "chain";
-    transport?: "light-client";
+    transport?: "light-client" | "rpc";
     txHash?: string;
     index?: number;
     genesisHash?: string;

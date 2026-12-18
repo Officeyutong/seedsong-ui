@@ -1,7 +1,7 @@
 import { ccc } from "@ckb-ccc/core";
 import * as spore from "@ckb-ccc/spore";
 import { assembleMeltSporeAction, prepareSporeTransaction } from "@ckb-ccc/spore/advanced";
-import { getChainClient } from "../chain/client";
+import { getChainClient, chainTransport } from "../chain/client";
 import { decodeGalleryRecord, type GalleryRecord } from "../gallery/api";
 import {
     CLUSTER_ID,
@@ -25,7 +25,8 @@ export async function prepareBurn(
     progress: (s: string) => void,
 ) {
     const client = getChainClient();
-    if (client !== signer.client) throw new Error("Connect the Seedsong testnet light client.");
+    if (client !== signer.client)
+        throw new Error("Reconnect your wallet to the selected testnet connection.");
     await requireTestnet(client);
     if (
         ![1, 2].includes(parents.length) ||
@@ -147,6 +148,7 @@ export type BurnReceipt = {
     parents: string[];
     child?: string;
     recipient: string;
+    transport?: "rpc" | "light-client";
 };
 export function receipts(): BurnReceipt[] {
     const data: unknown = JSON.parse(localStorage.getItem("seedsong.burns.v1") ?? "[]");
@@ -183,6 +185,7 @@ export async function signBurn(signer: ccc.Signer, plan: BurnPlan, current: () =
     if (signed.hash() !== plan.hash) throw new Error("Wallet changed the reviewed transaction.");
     const receipt: BurnReceipt = {
         hash: plan.hash,
+        transport: chainTransport(client),
         signed: ccc.hexFrom(signed.toBytes()),
         parents: plan.parents,
         child: plan.child?.sporeId,

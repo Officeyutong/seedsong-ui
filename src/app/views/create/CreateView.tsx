@@ -3,7 +3,6 @@ import {
     Alert,
     Box,
     Button,
-    Chip,
     Container,
     CircularProgress,
     Divider,
@@ -182,12 +181,6 @@ export default function CreateView({
                 }}
             >
                 <Box>
-                    <Typography
-                        variant="overline"
-                        sx={{ color: "primary.main", letterSpacing: ".2em", fontSize: 10 }}
-                    >
-                        32 BYTES. ENDLESS POSSIBILITIES.
-                    </Typography>
                     <Typography variant="h3" sx={{ fontSize: { xs: 29, md: 38 }, mt: 0.5 }}>
                         Give your DNA a sound<span style={{ color: "#86a17d" }}>.</span>
                     </Typography>
@@ -195,34 +188,19 @@ export default function CreateView({
                         Grow music and artwork from a single seed.
                     </Typography>
                 </Box>
-                <Chip
-                    icon={
-                        <Box
-                            component="span"
-                            sx={{
-                                width: 6,
-                                height: 6,
-                                bgcolor: "#6e9b73",
-                                borderRadius: "50%",
-                                ml: "12px !important",
-                            }}
-                        />
-                    }
-                    label="Generated locally"
-                    variant="outlined"
-                    size="small"
-                    sx={{ bgcolor: "background.paper", fontSize: 11 }}
-                />
             </Stack>
             <Box
                 sx={{
                     display: "grid",
-                    gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1.15fr) minmax(0, .85fr)" },
+                    gridTemplateColumns: {
+                        xs: "minmax(0, 1fr)",
+                        md: "minmax(0, 1.15fr) minmax(0, .85fr)",
+                    },
                     gap: 3,
                     alignItems: "start",
                 }}
             >
-                <Stack spacing={2.5}>
+                <Stack spacing={2.5} sx={{ minWidth: 0 }}>
                     <Paper variant="outlined" sx={{ overflow: "hidden" }}>
                         <Stack
                             direction="row"
@@ -347,24 +325,6 @@ export default function CreateView({
                             </Alert>
                         )}
                     </Paper>
-                    <Box sx={{ px: 0.5 }}>
-                        <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ display: "flex", alignItems: "center", gap: 1 }}
-                        >
-                            <Box
-                                component="span"
-                                sx={{
-                                    width: 4,
-                                    height: 4,
-                                    borderRadius: "50%",
-                                    bgcolor: "text.secondary",
-                                }}
-                            />
-                            Music and artwork from the same DNA. Everything stays in your browser.
-                        </Typography>
-                    </Box>
                 </Stack>
                 <Paper
                     variant="outlined"

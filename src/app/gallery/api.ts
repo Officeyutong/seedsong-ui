@@ -112,7 +112,7 @@ export async function loadWalletRecords(
             if (!page.cells.length) break;
             if (!page.lastCursor || cursors.has(page.lastCursor))
                 throw new Error(
-                    "The light client returned a repeated gallery cursor. Reconnect and refresh.",
+                    "The connection returned a repeated collection cursor. Reconnect and refresh.",
                 );
             cursors.add(page.lastCursor);
             after = page.lastCursor;

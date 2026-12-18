@@ -11,13 +11,7 @@ import {
     ThemeProvider,
     Typography,
 } from "@mui/material";
-import {
-    AutoAwesomeOutlined,
-    HelpOutlineRounded,
-    AlbumOutlined,
-    SettingsOutlined,
-    CollectionsOutlined,
-} from "@mui/icons-material";
+import { AutoAwesomeOutlined, CollectionsOutlined } from "@mui/icons-material";
 import { makeTheme } from "./theme";
 import { setPatterns } from "./common/patterns";
 import DecoderPanel from "./decoder/DecoderPanel";
@@ -30,6 +24,8 @@ import Header from "./views/Header";
 import CreateView from "./views/create/CreateView";
 import HelpView from "./views/help/HelpView";
 import { REFERENCE_DNA } from "./common/dna";
+import { connectionMode } from "./chain/connection";
+import ConnectionPanel from "./chain/ConnectionPanel";
 import LightClientPanel from "./chain/LightClientPanel";
 import ErrorNotice from "./common/ErrorNotice";
 import { errorMessage, isAbortError } from "./common/errors";
@@ -137,11 +133,24 @@ export default function App() {
         <ThemeProvider theme={theme}>
             <CssBaseline />
             <LogPanel />
-            <Header dark={dark} onToggleTheme={() => setDark(!dark)} />
+            <Header
+                dark={dark}
+                onToggleTheme={() => setDark(!dark)}
+                onSettings={() => setTab(4)}
+                onHelp={() => setTab(1)}
+            />
             <Box sx={{ bgcolor: "background.paper", borderBottom: 1, borderColor: "divider" }}>
                 <Container maxWidth="xl">
                     <Tabs
-                        value={tab}
+                        value={
+                            tab === 2
+                                ? 0
+                                : tab === 5 || tab === 6
+                                  ? 3
+                                  : [0, 3, 7].includes(tab)
+                                    ? tab
+                                    : false
+                        }
                         onChange={(_, value: number) => {
                             setTab(value);
                             if (value === 2 || value === 3 || value === 5) setWalletOpened(true);
@@ -151,6 +160,7 @@ export default function App() {
                         aria-label="Main navigation"
                     >
                         <Tab
+                            value={0}
                             id="tab-create"
                             aria-controls="panel-create"
                             icon={<AutoAwesomeOutlined sx={{ fontSize: 18 }} />}
@@ -158,36 +168,15 @@ export default function App() {
                             label="Create"
                         />
                         <Tab
-                            id="tab-help"
-                            aria-controls="panel-help"
-                            icon={<HelpOutlineRounded sx={{ fontSize: 18 }} />}
-                            iconPosition="start"
-                            label="Guide"
-                        />
-                        <Tab
-                            id="tab-mint"
-                            aria-controls="panel-mint"
-                            icon={<AlbumOutlined sx={{ fontSize: 18 }} />}
-                            iconPosition="start"
-                            label="Mint"
-                        />
-                        <Tab
+                            value={3}
                             id="tab-gallery"
                             aria-controls="panel-gallery"
                             icon={<CollectionsOutlined sx={{ fontSize: 18 }} />}
                             iconPosition="start"
-                            label="Gallery"
+                            label="Collection"
                         />
                         <Tab
-                            id="tab-settings"
-                            aria-controls="panel-settings"
-                            icon={<SettingsOutlined sx={{ fontSize: 18 }} />}
-                            iconPosition="start"
-                            label="Settings"
-                        />
-                        <Tab id="tab-ensemble" aria-controls="panel-ensemble" label="Ensemble" />
-                        <Tab id="tab-lineage" aria-controls="panel-lineage" label="Lineage" />
-                        <Tab
+                            value={7}
                             id="tab-listening"
                             aria-controls="panel-listening"
                             label="Listening room"
@@ -196,6 +185,29 @@ export default function App() {
                 </Container>
             </Box>
             <Box component="main">
+                {[3, 5, 6].includes(tab) && (
+                    <Container maxWidth="xl" sx={{ pt: 2 }}>
+                        <Tabs
+                            value={tab}
+                            onChange={(_, next: number) => {
+                                setTab(next);
+                                setWalletOpened(true);
+                            }}
+                            aria-label="Collection navigation"
+                            variant="scrollable"
+                        >
+                            <Tab value={3} label="Records" id="tab-records" />
+                            <Tab value={5} label="Ensemble" id="tab-ensemble" />
+                            <Tab value={6} label="Lineage" id="tab-lineage" />
+                        </Tabs>
+                    </Container>
+                )}
+                {tab === 2 && (
+                    <Container maxWidth="xl" sx={{ pt: 2 }}>
+                        <Button onClick={() => setTab(0)}>Back to Create</Button>
+                    </Container>
+                )}
+
                 <Box
                     role="tabpanel"
                     id="panel-create"
@@ -308,9 +320,12 @@ export default function App() {
                     <Container maxWidth="lg" sx={{ py: 4 }}>
                         <Typography variant="h4">Settings</Typography>
                         <Typography color="text.secondary" sx={{ mt: 1 }}>
-                            Manage the CKB light client and choose your decoder source.
+                            Choose your connection and music decoder.
                         </Typography>
-                        <LightClientPanel busy={mintBusy || loading} />
+                        <ConnectionPanel busy={mintBusy || loading} />
+                        {connectionMode() === "light-client" && (
+                            <LightClientPanel busy={mintBusy || loading} />
+                        )}
                         <Box inert={mintBusy}>
                             <DecoderPanel
                                 initial={initial}

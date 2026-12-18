@@ -1,3 +1,4 @@
+import { connectionMode, readRpcUrl } from "./connection";
 import { ccc } from "@ckb-ccc/core";
 import { TESTNET_SCRIPTS, type ClientCollectableSearchKeyLike } from "@ckb-ccc/core/advancedBarrel";
 import { logInfo } from "../diagnostics/logs";
@@ -267,7 +268,33 @@ export class LightClientCkb extends ccc.Client {
         return deadline(node.getCellsCapacity({ ...key, scriptSearchMode: "exact" }));
     }
 }
-let singleton: LightClientCkb | undefined;
-export function getChainClient(): LightClientCkb {
-    return (singleton ??= new LightClientCkb());
+
+/** Fast mode queries the selected full node and indexer; it does not start a local scan. */
+export class RpcCkb extends ccc.ClientPublicTestnet {
+    constructor(url = readRpcUrl()) {
+        super({ url, timeout: 30000 });
+    }
+    async getCellLiveOnChain(point: ccc.OutPointLike, _indexByOwner = false) {
+        return this.getCellLiveNoCache(point, true, false);
+    }
+    async fetchTransactionStatus(hash: ccc.HexLike, hint?: ccc.TransactionLike) {
+        if (hint && ccc.Transaction.from(hint).hash() !== ccc.hexFrom(hash))
+            throw new Error("Transaction hint hash mismatch.");
+        return this.getTransactionNoCache(hash);
+    }
+    async *findCells(
+        key: ClientCollectableSearchKeyLike,
+        order?: "asc" | "desc",
+        limit = 10,
+    ): AsyncGenerator<ccc.Cell> {
+        for await (const cell of this.findCellsOnChain(key, order, limit))
+            if (!(await this.cache.isUnusable(cell.outPoint))) yield cell;
+    }
+}
+export function chainTransport(client: ccc.Client): "rpc" | "light-client" {
+    return client instanceof RpcCkb ? "rpc" : "light-client";
+}
+let singleton: LightClientCkb | RpcCkb | undefined;
+export function getChainClient(): LightClientCkb | RpcCkb {
+    return (singleton ??= connectionMode() === "rpc" ? new RpcCkb() : new LightClientCkb());
 }

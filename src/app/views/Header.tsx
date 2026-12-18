@@ -1,10 +1,19 @@
-import { Box, Chip, Container, IconButton, Stack, Tooltip, Typography } from "@mui/material";
-import { DarkModeOutlined, LightModeOutlined, GitHub, GraphicEqRounded } from "@mui/icons-material";
+import { Box, Container, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import {
+    DarkModeOutlined,
+    LightModeOutlined,
+    GitHub,
+    GraphicEqRounded,
+    SettingsOutlined,
+    HelpOutlineRounded,
+} from "@mui/icons-material";
 interface Props {
     dark: boolean;
     onToggleTheme: () => void;
+    onSettings: () => void;
+    onHelp: () => void;
 }
-export default function Header({ dark, onToggleTheme }: Props) {
+export default function Header({ dark, onToggleTheme, onSettings, onHelp }: Props) {
     return (
         <Box
             component="header"
@@ -36,20 +45,28 @@ export default function Header({ dark, onToggleTheme }: Props) {
                         <Typography variant="h6" sx={{ letterSpacing: "-.04em", fontSize: 23 }}>
                             seedsong<span style={{ color: "#91a58a" }}>.</span>
                         </Typography>
-                        <Chip
-                            label="LOCAL STUDIO"
-                            size="small"
-                            variant="outlined"
-                            sx={{
-                                display: { xs: "none", sm: "flex" },
-                                fontSize: 10,
-                                letterSpacing: ".12em",
-                                borderRadius: 1,
-                                ml: 1,
-                            }}
-                        />
                     </Stack>
                     <Stack direction="row" spacing={0.5}>
+                        <Tooltip title="Guide">
+                            <IconButton
+                                id="tab-help"
+                                aria-label="Open guide"
+                                aria-controls="panel-help"
+                                onClick={onHelp}
+                            >
+                                <HelpOutlineRounded />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Settings">
+                            <IconButton
+                                id="tab-settings"
+                                aria-label="Open settings"
+                                aria-controls="panel-settings"
+                                onClick={onSettings}
+                            >
+                                <SettingsOutlined />
+                            </IconButton>
+                        </Tooltip>
                         <Tooltip title={dark ? "Switch to light mode" : "Switch to dark mode"}>
                             <IconButton aria-label="Toggle theme" onClick={onToggleTheme}>
                                 {dark ? <LightModeOutlined /> : <DarkModeOutlined />}

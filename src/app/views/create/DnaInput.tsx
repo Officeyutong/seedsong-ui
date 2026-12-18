@@ -1,4 +1,4 @@
-import { Alert, Box, Stack, TextField, Typography } from "@mui/material";
+import { Stack, TextField } from "@mui/material";
 import { ContentCopyRounded, RefreshRounded } from "@mui/icons-material";
 import BusyButton from "../../common/BusyButton";
 interface Props {
@@ -23,14 +23,6 @@ export default function DnaInput({
 }: Props) {
     return (
         <Stack spacing={2.5}>
-            <Box>
-                <Typography variant="h6" gutterBottom>
-                    Start with a seed
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    Paste your DNA or discover something new at random.
-                </Typography>
-            </Box>
             <TextField
                 label="32-byte DNA"
                 multiline
@@ -73,14 +65,6 @@ export default function DnaInput({
                     Copy DNA
                 </BusyButton>
             </Stack>
-            <Alert
-                severity="info"
-                variant="outlined"
-                sx={{ bgcolor: "action.hover", borderColor: "divider" }}
-            >
-                The same DNA produces the same notes and artwork. Save your DNA to recreate this
-                piece.
-            </Alert>
         </Stack>
     );
 }

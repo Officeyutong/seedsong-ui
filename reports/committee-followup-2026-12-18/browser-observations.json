@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-18",
+  "method": "Browser MCP against localhost dev and production preview",
+  "networkProxy": "http://192.168.15.1:2345",
+  "firstReadOnlyPreparation": {
+    "elapsedMs": 2610,
+    "stoppedAt": "Signer.prepareTransaction not implemented"
+  },
+  "unsignedPreparation": {
+    "elapsedMs": 2365,
+    "status": "preview-ready",
+    "transport": "rpc",
+    "feeShannons": "1250",
+    "recordCapacityShannons": "26500000000",
+    "wallet": "Read-only public script with standard secp256k1 preparation and dummy witnesses",
+    "signed": false,
+    "broadcast": false
+  },
+  "chainDecoderLoadMs": 8017,
+  "joyIdPopup": {
+    "origin": "https://testnet.joyid.dev",
+    "openerExists": true,
+    "openerClosed": false,
+    "passkeyLoginTested": false
+  },
+  "productionPreview": {
+    "fast": {
+      "coop": "same-origin-allow-popups",
+      "coep": "credentialless",
+      "crossOriginIsolated": false
+    },
+    "p2p": {
+      "coop": "same-origin",
+      "crossOriginIsolated": true
+    },
+    "navigationPageErrors": []
+  },
+  "mobileCreate": {
+    "viewportWidth": 390,
+    "documentWidth": 390
+  },
+  "walletRegistrationAttempt": {
+    "provider": "JoyID testnet",
+    "authenticator": "Chrome virtual WebAuthn platform authenticator",
+    "webAuthnCredentialCreated": true,
+    "algorithm": -7,
+    "joyIdAcceptedProvider": false,
+    "message": "JoyID is not supported in current environment",
+    "accountAddressCreated": false,
+    "transactionSigned": false,
+    "transactionBroadcast": false,
+    "requires": "Supported real-device account registration or device authorization"
+  },
+  "faucet": {
+    "url": "https://faucet.nervos.org/",
+    "uiLoaded": true,
+    "reportedApproximateBalanceCkb": 1164988592,
+    "claimSubmitted": false,
+    "reason": "No JoyID account address available"
+  },
+  "additionalRegression": {
+    "checks": [
+      "invalid DNA blocks rendering",
+      "Worker WAV rendering",
+      "HTML audio playback advances",
+      "SVG download",
+      "Listening Room Worker audio",
+      "local Markdown export",
+      "rating and comment persistence after reload"
+    ],
+    "createWavBytes": 5649400,
+    "createAudioSeconds": 32.025828,
+    "pageErrors": [],
+    "ratingsAreSyntheticQaOnly": true
+  }
+}

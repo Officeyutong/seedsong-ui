@@ -76,13 +76,13 @@ export function friendlyError(
             text,
         )
     ) {
-        title = "The light client could not finish connecting";
+        title = "The network could not finish connecting";
         message = "The connection or a background task did not respond in time.";
         action =
-            "Check your connection and peer settings, then stop and reconnect the light client. Saved chain data will be reused.";
+            "Check your internet connection and Settings → Connection, then retry. In P2P mode, check peers and reconnect; saved scan progress is retained.";
     } else if (/insufficient ckb|not enough capacity|fund the wallet|funding cell/.test(text)) {
         title = "Not enough available CKB";
-        message = "The wallet does not have enough synchronized funding Cells for this mint.";
+        message = "The wallet does not have enough available funding Cells for this mint.";
         action =
             "Fund the wallet or reduce the batch size. Wait for confirmation and synchronization before preparing again.";
     } else if (/authorization cells.*busy|another mint used/.test(text)) {

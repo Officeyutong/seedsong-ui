@@ -1,7 +1,7 @@
 import { logInfo } from "../diagnostics/logs";
 import { ccc } from "@ckb-ccc/core";
-import { getChainClient } from "../chain/client";
-import { chainRuntime } from "../chain/runtime";
+import { getChainClient, chainTransport } from "../chain/client";
+import { abortable } from "../chain/runtime";
 import { TESTNET_GENESIS } from "../chain/config";
 import type { DecoderArchive, DecoderSettings } from "./types";
 export async function fetchDecoderArchive(
@@ -10,15 +10,26 @@ export async function fetchDecoderArchive(
     signal?: AbortSignal,
 ): Promise<DecoderArchive> {
     logInfo("Decoder", `Fetching chain ZIP at ${settings.txHash}:${settings.index}…`);
-    progress("Fetching decoder transaction proof from CKB peers…");
-    const response = await chainRuntime.transaction(settings.txHash, signal);
+    progress("Loading the decoder transaction…");
+    const client = getChainClient();
+    if ((await client.getHeaderByNumber(0))?.hash !== TESTNET_GENESIS)
+        throw new Error("The decoder must be loaded through a CKB testnet connection.");
+    signal?.throwIfAborted();
+    const request = client.getTransactionNoCache(settings.txHash);
+    const response = signal ? await abortable(request, signal) : await request;
     if (!response || response.status !== "committed")
         throw new Error(
             "Decoder transaction is not yet verified as committed. Wait for synchronization and retry.",
         );
+    if (response.transaction.hash() !== settings.txHash)
+        throw new Error("Decoder transaction hash mismatch.");
     const data = response.transaction.outputsData[settings.index];
     if (data === undefined) throw new Error("The decoder transaction has no output at this index.");
-    progress("Synchronizing the decoder script to check Cell liveness…");
+    progress(
+        chainTransport(client) === "rpc"
+            ? "Checking decoder Cell availability…"
+            : "Synchronizing the decoder script to check Cell liveness…",
+    );
     const live = await getChainClient().getCellLive(
         { txHash: settings.txHash, index: settings.index },
         false,
@@ -31,7 +42,7 @@ export async function fetchDecoderArchive(
         archive: Uint8Array.from(ccc.bytesFrom(data)),
         reference: {
             source: "chain",
-            transport: "light-client",
+            transport: chainTransport(client),
             txHash: settings.txHash,
             index: settings.index,
             genesisHash: TESTNET_GENESIS,

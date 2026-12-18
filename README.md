@@ -33,17 +33,42 @@ npm run test:browser
 
 Browser tests open a visible browser. Install the browser once with `npx playwright install chromium`; a graphical display is required. The browser test does not use headless mode.
 
+## Testing from another computer
+
+The Vite development server listens on all interfaces for LAN access. If the
+browser shows **HTTP 503**, first check that the development server is running
+and that your browser proxy bypasses the server's LAN address. An unavailable
+Seedsong page cannot complete a pending JoyID connection; close the old popup
+and start a fresh connection after restoring the page.
+
+For wallet and P2P testing, use HTTPS or localhost. Plain HTTP on a LAN IP is
+not a secure context: Chrome ignores COOP and disables secure-context APIs.
+Sending a COOP header does not make an HTTP LAN origin trustworthy.
+
+A remote server can remain reachable through a local SSH tunnel. For example,
+if Vite runs on port 4000:
+
+```bash
+# Run on the computer where your browser runs; replace USER and SERVER.
+ssh -N -L 14000:127.0.0.1:4000 USER@SERVER
+```
+
+Keep that SSH session open, bypass the browser proxy for localhost, and open
+`http://localhost:14000/`. Configure the same access path for both wallet
+connection and signing. Alternatively, publish the build under a trusted HTTPS
+origin with the supplied headers.
+
 ## Features
 
 - Paste and validate hex DNA, including optional prefixes and separators.
 - Generate random DNA using the music library.
 - Edit DNA through five stages, preserving unrelated bytes and bitfields.
 - Preview SVG artwork and musical traits from the pinned DOB/0 and DOB/1 patterns.
-- Choose the bundled decoder or a ZIP Cell fetched and verified through light-client P2P.
-- Configure testnet WSS peers and view verified tip/script synchronization progress.
+- Choose the bundled decoder or a ZIP Cell loaded through the selected testnet connection.
+- Use Fast testnet RPC by default, or opt into locally verified P2P with visible synchronization progress.
 - Render covers and WAV in a Worker, with cancellation, loading states, and stale-result detection.
 - Play, seek, change volume, loop, and download audio.
-- Browse wallet-owned Seedsong records in Gallery, with chain-backed ownership, covers and playback.
+- Browse wallet-owned Seedsong records in Collection, with chain-backed ownership, covers and playback.
 - Select music v2 (default) or legacy v1 for reproducible playback and comparison.
 - Download the exact SVG string and a DNA text file containing the music version and render settings.
 - Connect a CCC wallet and mint the current DNA into the deployed testnet Spore Cluster.
@@ -66,17 +91,24 @@ With the bundled source, the application fetches the pinned `pattern.md` at runt
 - `src/app/views`: header, creation workflow, and help page.
 - `src/app/common`: runtime pattern loading, DNA editing, DOB decoding, downloads, and shared types.
 - `src/app/chain`: shared light-client lifecycle, synchronization status, CCC adapter and receipt codecs.
-- `src/app/decoder`: source settings, P2P archive loading, integrity checks, Worker ownership and document URLs.
+- `src/app/decoder`: source settings, chain archive loading, integrity checks, Worker ownership and document URLs.
 - `src/app/mint`: CCC wallet UI and typed DNA generation, transaction preparation, signing and recovery APIs.
 - `src/app/hooks`: rendering callbacks and Blob URL cleanup.
 - `src/app/workers`: typed audio rendering protocol and Worker entry.
 - `scripts`: Git submodule and music library setup.
 - `test`: protocol and visible-browser integration tests.
 
-The application is a static site. Browser chain reads and transaction broadcasts
-use `@nervosnetwork/ckb-light-client-js` over WSS P2P, with no public RPC or indexer
-fallback. The bundled music source requires only static assets. Wallet signing
-uses CCC against the light-client adapter; keys stay in the connected wallet.
+The application is a static site. **Fast mode is the default**: chain reads,
+indexer queries and submission use `https://testnet.ckb.dev/` (customizable in
+Settings). This avoids the first browser history scan but trusts the selected
+node for chain data. **P2P mode**, at `/p2p/`, uses
+`@nervosnetwork/ckb-light-client-js` and never silently falls back to RPC.
+Wallet keys stay in the connected wallet. Music and SVG generation remain local.
+
+The primary navigation is Create → Collection → Listening room. Start minting
+from Create. Collection contains Records, Ensemble and Lineage. Settings and
+Guide are in the header. JoyID is available in Fast mode; P2P requires an
+extension wallet because its cross-origin isolation disconnects wallet popups.
 
 ## Automated build and publication
 
@@ -119,7 +151,8 @@ should show one core version throughout. Browser Buffer/process/stream support
 is configured for these alpha SDKs, without forcing incompatible modern packages
 onto the older core.
 
-Open **Settings → CKB light client** to configure WSS peer multiaddresses and connect. A
+In **Settings → Connection**, choose P2P and apply the change. Then open
+**Settings → CKB light client** to configure WSS peer multiaddresses and connect. A
 chain operation also starts the node automatically. Its panel shows peers, the
 locally verified tip, peer-proved target, subscribed script count and scan height.
 Stop the client before changing peers. Chain data is persisted in browser storage;
@@ -128,19 +161,19 @@ Close or stop the other tab first. The local P2P identity is not a wallet key.
 
 ### Required hosting headers
 
-Use HTTPS or localhost and a current browser supporting SharedArrayBuffer,
-Atomics.waitAsync and Web Locks. Vite dev/preview and [public/_headers](public/_headers)
-configure:
+Use HTTPS or localhost. Vite dev/preview and [public/_headers](public/_headers)
+serve two HTML entry points:
 
-```text
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: credentialless
-```
+| Entry | COOP | COEP | Purpose |
+| --- | --- | --- | --- |
+| `/` / `/index.html` | `same-origin-allow-popups` | `credentialless` | Fast RPC and JoyID popup communication |
+| `/p2p/` / `/p2p/index.html` | `same-origin` | `credentialless` | SharedArrayBuffer for the browser light client |
 
-`require-corp` is an alternative COEP value. `window.crossOriginIsolated` must be
-true. Vite copies `public/_headers` to `dist/_headers`; CI verifies that the
-published copy matches the source. The `/*` rule covers HTML, Workers and assets
-on both Pages preview URLs and custom domains.
+Fast mode intentionally has `crossOriginIsolated === false`. P2P mode requires
+`true`, SharedArrayBuffer, Atomics.waitAsync and Web Locks. The build emits
+`dist/p2p/index.html` as well as the root entry. Keep both when publishing.
+Do not add a wildcard COOP header: duplicate Cloudflare header rules can combine
+values and break isolation or JoyID. CI verifies the published `_headers` copy.
 
 For this repository's prebuilt `deploy` branch, configure **Cloudflare Pages**:
 
@@ -155,19 +188,22 @@ publish `public/` or point Pages at `dist` when deploying the already-built
 `deploy` branch. Pages parses `_headers` as configuration; fetching `/_headers`
 is not a way to test it. After redeployment, inspect the **document response** in
 DevTools and evaluate `window.crossOriginIsolated` and `typeof SharedArrayBuffer`
-in the page console; the expected values are `true` and `"function"`.
+in the page console; in P2P mode the expected values are `true` and `"function"`. Root Fast mode must not be cross-origin isolated.
 
 These rules apply to Pages static responses. Responses generated by Pages
 Functions or an advanced-mode `_worker.js` need the same headers set in that
 code; no Pages Functions are used by this app. See the
 [Pages headers documentation](https://developers.cloudflare.com/pages/configuration/headers/).
-Configure these headers at another host too and reload after deployment. Without isolation,
-chain operations display an error and never fall back to RPC. Cross-origin
-isolation affects popup opener relationships: manually verify popup-based wallet
-flows, or use a compatible wallet extension. Wallet providers may use their own
-signing/authentication services; application chain reads do not use them as an RPC.
+Configure both entry points at another host too. P2P startup fails explicitly
+without isolation; it never switches connections automatically. JoyID uses a
+cross-origin popup and is offered only in Fast mode. Switching connections
+reloads the app; saved mint receipts remain available. RPC endpoints must offer
+CKB node and indexer methods with browser CORS support.
 
 ### Synchronization and queries
+
+The following synchronization details apply only to P2P mode. Fast mode queries
+the selected node/indexer directly and does not start these Workers.
 
 One shared node owns the light-client network/database Workers. The adapter adds
 full lock/type subscriptions with serialized `setScripts` Partial updates,
@@ -192,7 +228,9 @@ before `sendTransaction` enqueues through the light client. A returned hash
 confirms local queueing only; it does not confirm remote peer acceptance. The local pending
 cache is not a complete view of every peer's mempool; concurrent public mints can
 still conflict. Check status before retrying, and only resubmit the saved bytes.
-Legacy receipt RPC URLs are retained as provenance and never requested.
+Legacy receipt RPC URLs are retained as provenance and never requested. Status
+checks use the current connection. Fast receipts use `submitted` for node acceptance;
+P2P receipts use `queued` for local enqueueing. Neither means chain commitment.
 
 ### Decoder ZIP loading
 
@@ -200,7 +238,7 @@ Legacy receipt RPC URLs are retained as provenance and never requested.
 chain option accepts a transaction hash and output index (or `hash:index`), with
 no RPC field. The default is still
 `0x4d54a43844847bd053b8cedf6bf70deb5cdb5904a43378f6db7c4426887a22ba:0`.
-Saved legacy endpoint settings are discarded. The shared node verifies the
+Saved legacy endpoint settings are discarded. The selected connection checks testnet genesis, the
 committed transaction and liveness, then the independent music Worker unpacks and
 checks the ZIP before importing its exact JS loader and WASM. Limits remain 8 MiB
 compressed, 64 entries and 16 MiB expanded; schema, ABI, entry hashes and the WASM
@@ -211,11 +249,11 @@ Success switches the engine, patterns and documents together. Cancellation or a
 failed replacement retains the active source. Cancelling music terminates only
 the music Worker; restarting uses the checked package without fetching again.
 Cancelling a query stops that caller's wait while shared synchronization can
-continue. Exports record light-client transport, OutPoint, genesis and hashes.
+continue. Exports record the active transport, OutPoint, genesis and hashes.
 Module Workers, blob imports and WASM compilation must be permitted.
 
 The native administrative deployment tool below remains an independent RPC CLI;
-it is not used by the browser's chain-data path.
+it is separate from browser wallet signing.
 
 ### Seedsong Cluster creation
 
@@ -244,9 +282,10 @@ The existing Cluster can be opened to every funded testnet wallet using the migr
 
 Public authorization Cells can be used by one transaction at a time. If another mint consumes the selected Cell before signing, prepare a fresh transaction. A conflict after signing may be rejected by the node: check the saved transaction's status before preparing another mint. There is no automatic replacement or duplicate batch submission.
 
-Minting uses the shared light client for funding, authorization Cells, dependencies
-and broadcast. Configure WSS peers in **Settings → CKB light client**; there is no RPC selector.
-Wait for wallet history synchronization before preparing. Keys stay in the wallet.
+Minting uses the selected connection for funding, authorization Cells,
+dependencies and broadcast. Fast mode skips local history synchronization.
+P2P mode waits for wallet history; it can take several minutes on first use.
+Choose the mode and RPC endpoint in **Settings → Connection**. Keys stay in the wallet.
 
 Each record is a Spore V2 with `content_type = "dob/1"`, the collection's Cluster ID and UTF-8 JSON content `{"dna":"<64 lowercase hex characters>"}`. The Cluster supplies the DOB patterns and music v2 decoder release; audio files and WASM are not duplicated in each record. Playback overrides, reverb and legacy v1 settings are not part of mint content. The active decoder's WASM hash must match the Cluster release, and chain sources must also match its archive hash. Load the deployed ZIP if the bundled build differs.
 
@@ -378,7 +417,7 @@ compatibility. Mint tests cover CoBuild positioning and fee inclusion when extra
 funding inputs are needed. Run the existing `npm test` command. No browser or real
 wallet transaction is started by these tests.
 
-For manual checks, confirm `crossOriginIsolated`, connect to peers, observe script
+For P2P manual checks, confirm `crossOriginIsolated`, connect to peers, observe script
 scan progress, load the chain ZIP, mint with an unrelated funded wallet, then
 check confirmation. The application chain-data path should show WSS P2P and
 static assets, with no public RPC/indexer calls.
@@ -506,7 +545,7 @@ enqueueing. Relay protocol connections are included in info-level diagnostics.
 
 The PR package, pinned commit, checksums and rebuild instructions are in
 `vendor/ckb-light-client`. The previous Seedsong archive and its source patch are
-retained there for rollback. No RPC/indexer fallback was added to the application.
+retained there for rollback. P2P mode has no automatic RPC/indexer fallback; Fast mode is an explicitly selected separate connection.
 
 ### Gallery gameplay
 

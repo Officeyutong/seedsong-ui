@@ -13,7 +13,7 @@ import {
 } from "./publicMint";
 import type { PublicMintProof } from "./publicMint";
 
-import { getChainClient, LightClientCkb } from "../chain/client";
+import { getChainClient, LightClientCkb, RpcCkb, chainTransport } from "../chain/client";
 import { addFundingInput, sameOutput, transactionFromBytes } from "../chain/codec";
 import { completeMintFee } from "./fee";
 
@@ -33,7 +33,7 @@ export interface MintReceipt {
     schema: "seedsong-mint/1";
     createdAt: string;
     rpcUrl?: string; // Legacy receipt provenance; never used for requests.
-    transport?: "light-client";
+    transport?: "light-client" | "rpc";
     clusterId: string;
     recipient: string;
     txHash: ccc.Hex;
@@ -57,7 +57,7 @@ export interface MintPlan {
     recordCapacity: bigint;
     fee: bigint;
     feeRate: bigint;
-    transport: "light-client";
+    transport: "light-client" | "rpc";
 }
 interface Operation {
     signal?: AbortSignal;
@@ -97,7 +97,7 @@ export async function generateBatchDna(
 }
 export async function requireTestnet(client: Pick<ccc.Client, "getHeaderByNumber">) {
     if ((await client.getHeaderByNumber(0))?.hash !== TESTNET_GENESIS)
-        throw new Error("Minting this collection requires a CKB testnet light client.");
+        throw new Error("Minting this collection requires a CKB testnet connection.");
 }
 async function requireOwner(signer: ccc.Signer, lock: ccc.Script) {
     if (!(await signer.getAddressObjs()).some((address) => address.script.eq(lock))) {
@@ -137,10 +137,10 @@ export async function prepareMint(
     }
     progress("Verifying CKB testnet genesis…");
     await requireTestnet(client);
-    progress("Finding the Seedsong Cluster in synchronized chain data…");
+    progress("Finding the Seedsong Cluster…");
     const cluster = await spore.findCluster(client, CLUSTER_ID);
     if (!cluster || cluster.cell.cellOutput.type?.hash() !== CLUSTER_TYPE_HASH)
-        throw new Error("The Seedsong Cluster was not found in synchronized light-client data.");
+        throw new Error("The Seedsong Cluster was not found through the selected connection.");
     progress("Verifying the Cluster Cell is still live…");
     const live = await client.getCellLive(cluster.cell.outPoint, true, false);
     if (!live) throw new Error("The Cluster Cell is no longer live. Prepare again.");
@@ -257,7 +257,7 @@ export async function prepareMint(
         ),
         fee,
         feeRate,
-        transport: "light-client",
+        transport: chainTransport(client),
     };
 }
 export function verifyRecords(tx: ccc.Transaction, records: MintRecord[]) {
@@ -311,9 +311,9 @@ export async function inspectMintInputs(client: ChainInputClient, tx: ccc.Transa
     return { live, missing };
 }
 async function requireLiveInputs(client: ccc.Client, tx: ccc.Transaction) {
-    const chain = client as LightClientCkb;
+    const chain = client as ccc.Client & Pick<LightClientCkb, "getCellLiveOnChain">;
     if (typeof chain.getCellLiveOnChain !== "function")
-        throw new Error("Mint input checks require the Seedsong light-client adapter.");
+        throw new Error("Input checks require the Seedsong chain adapter.");
     const { missing } = await inspectMintInputs(chain, tx);
     if (missing) throw new UnavailableMintInputError(missing);
 }
@@ -364,7 +364,7 @@ export async function signAndSubmitMint(plan: MintPlan, options: Submission): Pr
     const receipt: MintReceipt = {
         schema: "seedsong-mint/1",
         createdAt: new Date().toISOString(),
-        transport: "light-client",
+        transport: chainTransport(plan.client),
         clusterId: CLUSTER_ID,
         recipient: plan.recipient,
         txHash: signed.hash(),
@@ -379,7 +379,7 @@ export async function signAndSubmitMint(plan: MintPlan, options: Submission): Pr
     options.onUpdate?.(receipt);
     if (options.isCurrent?.() === false) return receipt;
     logInfo("Mint", `Broadcasting signed transaction ${receipt.txHash}…`);
-    options.onProgress?.("Queueing the signed transaction for P2P relay…");
+    options.onProgress?.("Submitting the signed transaction…");
     return broadcast(signed, receipt, plan.client, options);
 }
 async function broadcast(
@@ -390,21 +390,26 @@ async function broadcast(
 ): Promise<MintReceipt> {
     let next: MintReceipt;
     try {
-        options.onProgress?.("Verifying funding and authorization Cells before queueing…");
+        options.onProgress?.("Verifying funding and authorization Cells before submission…");
         await requireLiveInputs(client, tx);
-        options.onProgress?.("Queueing the signed transaction for P2P relay…");
+        options.onProgress?.("Submitting the signed transaction…");
         const returned = await client.sendTransaction(tx, "passthrough");
         if (returned !== receipt.txHash)
-            throw new Error("Light client returned a different transaction hash.");
+            throw new Error("The connection returned a different transaction hash.");
         next = {
             ...receipt,
-            status: "queued",
+            transport: chainTransport(client),
+            status: chainTransport(client) === "rpc" ? "submitted" : "queued",
             message:
-                "Queued in this browser's light client. Remote peer acceptance and chain confirmation are not yet verified.",
+                chainTransport(client) === "rpc"
+                    ? "Submitted to the selected node. Awaiting chain confirmation."
+                    : "Queued in this browser's light client. Remote peer acceptance and chain confirmation are not yet verified.",
         };
         logInfo(
             "Mint",
-            `Transaction ${returned} queued locally; remote acceptance is not yet verified.`,
+            chainTransport(client) === "rpc"
+                ? `Transaction ${returned} accepted by the selected node; awaiting chain confirmation.`
+                : `Transaction ${returned} queued locally; remote acceptance is not yet verified.`,
         );
     } catch (error) {
         logWarn(
@@ -421,13 +426,11 @@ async function broadcast(
     options.onUpdate?.(next);
     return next;
 }
-/** Legacy receipt RPC URLs are ignored; query verified P2P state. */
+/** Legacy receipt URLs are ignored; query the currently selected connection. */
 export async function checkMint(
     receipt: MintReceipt,
-    client: Pick<
-        LightClientCkb,
-        "getHeaderByNumber" | "fetchTransactionStatus" | "getCellLiveOnChain"
-    > &
+    client: Pick<LightClientCkb, "fetchTransactionStatus" | "getCellLiveOnChain"> &
+        Pick<ccc.Client, "getHeaderByNumber"> &
         Partial<Pick<ccc.Client, "cache">> = getChainClient(),
 ): Promise<MintReceipt> {
     await requireTestnet(client);
@@ -446,6 +449,15 @@ export async function checkMint(
         verifyRecords(response.transaction, receipt.records);
         return { ...receipt, status: "committed", message: undefined };
     }
+    if (response?.status === "rejected")
+        return {
+            ...receipt,
+            status: "rejected",
+            message:
+                "The node rejected this transaction. " +
+                (response.reason ||
+                    "Export the receipt and inspect the transaction before preparing another mint."),
+        };
     const { missing, live } = await inspectMintInputs(client, tx);
     if (missing) {
         // The mint itself may have confirmed while its inputs were being checked.
@@ -475,7 +487,13 @@ export async function checkMint(
             ...receipt,
             status: "unknown",
             message:
-                "No verified confirmation proof yet. The inputs are still live; keep the light client connected and check again.",
+                "No chain confirmation yet. The inputs are still live; keep the connection open and check again.",
+        };
+    if (client instanceof RpcCkb)
+        return {
+            ...receipt,
+            status: "submitted",
+            message: "The node has the transaction. Awaiting chain confirmation.",
         };
     return {
         ...receipt,

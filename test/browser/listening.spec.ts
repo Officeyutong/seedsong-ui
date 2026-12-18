@@ -15,8 +15,12 @@ test("local Worker generates audio and covers, ratings survive reload and export
     await expect
         .poll(() => audio.evaluate((a: HTMLAudioElement) => a.readyState))
         .toBeGreaterThan(0);
-    const heading = await page.getByRole("heading", { name: /^Track \d+/ }).innerText();
-    await page.getByLabel("4 out of 5", { exact: true }).check({ force: true });
+    const heading = await page.getByRole("heading", { name: /^Track \d+/, level: 2 }).innerText();
+    await page
+        .locator("label")
+        .filter({ has: page.getByText("4 out of 5", { exact: true }) })
+        .click();
+    await expect(page.getByLabel("4 out of 5", { exact: true })).toBeChecked();
     await page
         .getByRole("textbox", { name: "Track comment (optional)", exact: true })
         .fill("Nice | rhythm");
@@ -29,7 +33,7 @@ test("local Worker generates audio and covers, ratings survive reload and export
     expect(markdown).toContain("4/5");
     await page.reload();
     await page.getByRole("tab", { name: "Listening room", exact: true }).click();
-    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: heading, exact: true, level: 2 })).toBeVisible();
     await expect(
         page.getByRole("textbox", { name: "Track comment (optional)", exact: true }),
     ).toHaveValue("Nice | rhythm");

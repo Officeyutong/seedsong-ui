@@ -114,9 +114,8 @@ export default function DecoderPanel({
                                 />
                             </Stack>
                             <Typography variant="body2" color="text.secondary">
-                                Fetches and verifies the Cell through the browser’s light client,
-                                then runs its JS/WASM decoder. Its patterns and music specifications
-                                replace the bundled documents after loading succeeds.
+                                Loads the decoder and its documents from the selected Cell. The
+                                active connection supplies the chain data.
                             </Typography>
                         </>
                     )}
@@ -148,7 +147,10 @@ export default function DecoderPanel({
                                         sx={{ display: "block" }}
                                         color="text.secondary"
                                     >
-                                        Transport: verified light-client P2P
+                                        Connection:{" "}
+                                        {reference.transport === "rpc"
+                                            ? "Public testnet node"
+                                            : "Verified P2P"}
                                     </Typography>
                                     <Typography
                                         variant="caption"

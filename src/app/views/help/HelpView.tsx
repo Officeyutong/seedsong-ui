@@ -1,4 +1,14 @@
-import { Box, Container, Link, Paper, Stack, Typography } from "@mui/material";
+import { ExpandMoreRounded } from "@mui/icons-material";
+import {
+    Accordion,
+    AccordionSummary,
+    AccordionDetails,
+    Box,
+    Container,
+    Link,
+    Stack,
+    Typography,
+} from "@mui/material";
 import type { DecoderSession } from "../../decoder/engine";
 
 export default function HelpView({ decoder }: { decoder: DecoderSession }) {
@@ -34,25 +44,33 @@ export default function HelpView({ decoder }: { decoder: DecoderSession }) {
                     ],
                     [
                         "06 · Browse your collection",
-                        "Open Gallery with the same wallet to load your Seedsong records from the light client. Wait for wallet synchronization, select a cover, and generate its music to play or download. Refresh after a mint confirms. Gallery reads chain Cells rather than saved mint receipts. Load the collection's released decoder ZIP in Settings if the bundled decoder does not match.",
+                        "Open Collection with the same wallet, choose a record and generate its music. Refresh after a mint confirms. Ensemble and Lineage are under Collection.",
                     ],
                     [
                         "Choose a decoder",
-                        "Open Settings → Decoder source to keep the bundled engine or fetch a ZIP Cell through the browser’s light client. It connects to WSS peers, verifies transaction proofs and synchronizes subscribed scripts. Loading applies the decoder, patterns and documents together. Cancel or a failed load keeps the current source.",
+                        "Open Settings → Decoder source to use the bundled engine or a ZIP Cell. Fast connection uses your selected testnet node. P2P connection verifies chain data locally and needs an initial history scan. Loading switches the engine and documents together.",
                     ],
                     [
                         "Randomization and seeds",
                         "Random DNA changes all bytes. Randomize this step changes only the current step. Randomize seeds preserves musical traits and artwork. The ensemble role identifies a part, while a single DNA still generates the full arrangement.",
                     ],
                 ].map(([title, body]) => (
-                    <Paper key={title} variant="outlined" sx={{ p: 3 }}>
-                        <Typography variant="h6" gutterBottom sx={{ fontSize: 16 }}>
-                            {title}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.9 }}>
-                            {body}
-                        </Typography>
-                    </Paper>
+                    <Accordion key={title} disableGutters variant="outlined">
+                        <AccordionSummary expandIcon={<ExpandMoreRounded />}>
+                            <Typography variant="h6" gutterBottom sx={{ fontSize: 16 }}>
+                                {title}
+                            </Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ lineHeight: 1.9 }}
+                            >
+                                {body}
+                            </Typography>
+                        </AccordionDetails>
+                    </Accordion>
                 ))}
                 <Box sx={{ pt: 2 }}>
                     <Typography variant="body2" sx={{ mb: 1 }}>

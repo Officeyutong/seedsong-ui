@@ -71,9 +71,7 @@ export async function findPublicMintCell(
     onProgress?: (message: string) => void,
 ): Promise<ccc.Cell> {
     let scanned = 0;
-    onProgress?.(
-        "Synchronizing the public mint authorization script and querying available Cells…",
-    );
+    onProgress?.("Querying available public mint authorization Cells…");
     for await (const candidate of client.findCells(
         {
             script: lock,

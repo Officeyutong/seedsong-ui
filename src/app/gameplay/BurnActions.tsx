@@ -278,7 +278,9 @@ export function BurnActions({
         setStatus("Rechecking inputs and waiting for wallet approval…");
         try {
             const r = await signBurn(signer, plan, () => alive.current);
-            setStatus("Queued locally · " + r.hash);
+            setStatus(
+                (r.transport === "rpc" ? "Submitted to node · " : "Queued locally · ") + r.hash,
+            );
             if (alive.current) onQueued?.();
         } catch (e) {
             setStatus(errorMessage(e));

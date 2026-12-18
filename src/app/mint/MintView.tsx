@@ -1,3 +1,4 @@
+import { connectionLabel } from "../chain/connection";
 import { logInfo, logWarn, logError } from "../diagnostics/logs";
 import { useEffect, useRef, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
@@ -30,7 +31,7 @@ import { download, nextPaint } from "../common/download";
 import { abortable } from "../chain/runtime";
 import { chainRuntime } from "../chain/runtime";
 import { mintSubscriptions } from "../chain/mintScripts";
-import { getChainClient } from "../chain/client";
+import { getChainClient, LightClientCkb } from "../chain/client";
 import type { DecoderSession } from "../decoder/engine";
 import {
     CLUSTER_ID,
@@ -114,7 +115,12 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
     const { open, close, disconnect, client, signerInfo, wallet, isOpen } = ccc.useCcc();
     const signer = signerInfo?.signer;
     useEffect(() => {
-        if (!signer || signer.client !== getChainClient()) return;
+        if (
+            !signer ||
+            signer.client !== getChainClient() ||
+            !(signer.client instanceof LightClientCkb)
+        )
+            return;
         let active = true;
         void signer
             .getAddressObjs()
@@ -275,9 +281,9 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
             </Snackbar>
             <Stack spacing={3}>
                 <Box>
-                    <Typography variant="h4">Mint your records</Typography>
+                    <Typography variant="h4">Mint a record</Typography>
                     <Typography color="text.secondary" sx={{ mt: 1 }}>
-                        One DNA per record. Your wallet signs; private keys stay in your wallet.
+                        Review your record, then approve it in your wallet.
                     </Typography>
                 </Box>
                 <Paper variant="outlined" sx={{ p: 3 }}>
@@ -322,18 +328,31 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                             </Typography>
                         )}
                         <Typography variant="body2" color="text.secondary">
-                            Funding, authorization Cells and broadcasting use the browser’s light
-                            client. Check synchronization in Settings before minting.
+                            Testnet · Each record locks 265 CKB, plus a network fee.
                         </Typography>
-                        <Typography variant="caption" sx={{ overflowWrap: "anywhere" }}>
-                            Cluster: {CLUSTER_ID}
-                        </Typography>
-                        <Alert severity="info">
-                            Public minting is enabled. Connect any funded CKB testnet wallet to mint
-                            your records. You pay the record capacity and network fee; no creator
-                            signature or extra minting fee is required. Records use the Cluster’s
-                            music v2 release; playback overrides are not stored.
-                        </Alert>
+                        <Box component="details">
+                            <Typography
+                                component="summary"
+                                variant="body2"
+                                sx={{ cursor: "pointer" }}
+                            >
+                                Mint details
+                            </Typography>
+                            <Typography variant="body2" sx={{ mt: 1 }}>
+                                Any funded testnet wallet can mint. The wallet signs your
+                                transaction. Melt a record to recover its capacity, less the fee.
+                            </Typography>
+                            <Typography
+                                variant="caption"
+                                component="p"
+                                sx={{ overflowWrap: "anywhere" }}
+                            >
+                                Cluster · {CLUSTER_ID}
+                            </Typography>
+                            <Typography variant="caption">
+                                Connection · {connectionLabel()} · Music v2
+                            </Typography>
+                        </Box>
                     </Stack>
                 </Paper>
                 <Paper variant="outlined" sx={{ p: 3 }}>
@@ -452,7 +471,7 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                         if (!signer || !decoder) return;
                                         if (signer.client !== client)
                                             throw new Error(
-                                                "Reconnect your wallet to the light-client network before preparing.",
+                                                "Reconnect your wallet to the selected testnet connection before preparing.",
                                             );
                                         const result = await prepareMint(
                                             signer,
@@ -628,7 +647,12 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                 {receipt.txHash}
                             </Link>
                             <Typography variant="caption" sx={{ overflowWrap: "anywhere" }}>
-                                Transport: CKB testnet light-client P2P
+                                Transport:{" "}
+                                {receipt.transport === "rpc"
+                                    ? "Testnet RPC"
+                                    : receipt.transport === "light-client"
+                                      ? "Light-client P2P"
+                                      : "Legacy receipt"}
                             </Typography>
                             {checkResults[receipt.txHash] && (
                                 <Alert severity={checkResults[receipt.txHash].severity}>
@@ -674,9 +698,7 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                     disabled={busy}
                                     onClick={() =>
                                         void run(`check-${receipt.txHash}`, async () => {
-                                            setProgress(
-                                                "Checking the transaction status through the light client…",
-                                            );
+                                            setProgress("Checking transaction confirmation…");
                                             let next: MintReceipt;
                                             try {
                                                 next = await checkMint(receipt);

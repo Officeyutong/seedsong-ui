@@ -31,7 +31,7 @@ async function initialize(
         bundle = await unpackDecoder(source.archive);
         bundle.reference = { ...bundle.reference, ...source.reference };
     } else if (source.source === "chain")
-        throw new Error("Fetch the archive through the shared light client first.");
+        throw new Error("Load the archive through the selected connection first.");
     else {
         progress("Loading bundled decoder and documents…");
         const [pattern, music, legacy] = await Promise.all([
