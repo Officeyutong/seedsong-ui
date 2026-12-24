@@ -18,6 +18,7 @@ import { RpcCkb } from "../src/app/chain/client";
 import type { LightClientCkb } from "../src/app/chain/client";
 import { transactionFromBytes } from "../src/app/chain/codec";
 import type { MintPlan, MintReceipt, MintRecord } from "../src/app/mint/api";
+import { resolveMintPreview } from "../src/app/mint/preview";
 
 const lock = ccc.Script.from({
     codeHash: `0x${"11".repeat(32)}`,
@@ -190,6 +191,55 @@ function submissionFixture() {
     };
     return { plan, events };
 }
+
+test("CCC rediscovery during Prepare keeps the reviewed transaction and uses the replacement signer", async () => {
+    const { plan, events } = submissionFixture();
+    const provider = { walletName: "JoyID Passkey", signerName: "CKB" };
+    const preview = { key: "current", plan, ...provider };
+    const replacement = Object.create(plan.signer) as ccc.Signer;
+    replacement.signTransaction = async (raw) => {
+        events.push("replacement");
+        return ccc.Transaction.from(raw);
+    };
+    const resolved = resolveMintPreview(preview, {
+        ...provider,
+        signer: replacement,
+        client: plan.client,
+        address: plan.recipient,
+    });
+    assert.ok(resolved);
+    assert.equal(resolved.tx, plan.tx);
+    assert.equal(resolved.txHash, plan.txHash);
+    assert.equal(resolved.signer, replacement);
+    assert.notEqual(plan.signer, replacement);
+    await signAndSubmitMint(resolved, { persist: () => events.push("save") });
+    assert.deepEqual(events, ["replacement", "save", "broadcast", "save"]);
+});
+
+test("mint preview stays unavailable until the active signer matches the wallet, account and client", () => {
+    const { plan } = submissionFixture();
+    const provider = { walletName: "JoyID Passkey", signerName: "CKB" };
+    const preview = { key: "current", plan, ...provider };
+    const current = {
+        ...provider,
+        signer: plan.signer,
+        client: plan.client,
+        address: plan.recipient,
+    };
+    const other = submissionFixture().plan;
+    assert.equal(resolveMintPreview(preview, current), plan);
+    for (const change of [
+        { signer: undefined },
+        { address: undefined },
+        { address: "different-account" },
+        { walletName: "Other wallet" },
+        { signerName: "Other signer" },
+        { client: other.client },
+        { signer: other.signer },
+    ]) {
+        assert.equal(resolveMintPreview(preview, { ...current, ...change }), null);
+    }
+});
 
 test("signing persists the exact signed bytes before broadcasting, and stops on storage failure", async () => {
     const { plan, events } = submissionFixture();

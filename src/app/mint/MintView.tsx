@@ -1,6 +1,6 @@
 import { connectionLabel } from "../chain/connection";
 import { logInfo, logWarn, logError } from "../diagnostics/logs";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import {
     Alert,
@@ -47,7 +47,8 @@ import {
     saveMintReceipt,
     signAndSubmitMint,
 } from "./api";
-import type { MintPlan, MintReceipt } from "./api";
+import type { MintReceipt } from "./api";
+import { resolveMintPreview, type MintPreview } from "./preview";
 import ErrorNotice from "../common/ErrorNotice";
 import { errorMessage, isAbortError } from "../common/errors";
 import MintOperationStatus from "./MintOperationStatus";
@@ -166,7 +167,7 @@ function MintStudio({
         setCheckResults((previous) => ({ ...previous, [hash]: result }));
         setCheckNotice(result);
     };
-    const [preview, setPreview] = useState<{ key: string; plan: MintPlan } | null>(null);
+    const [preview, setPreview] = useState<MintPreview | null>(null);
     const [journal, setJournal] = useState(() => {
         try {
             return { entries: readMintHistory(), error: "" };
@@ -176,14 +177,14 @@ function MintStudio({
     });
     const [account, setAccount] = useState<{
         signer: ccc.Signer;
-        address: string;
+        address?: string;
         capacity?: bigint;
     } | null>(null);
     const identity = useRef({ signer, client });
     const inflight = useRef(false);
     const controller = useRef<AbortController | null>(null);
     const busy = !!phase;
-    useEffect(() => {
+    useLayoutEffect(() => {
         identity.current = { signer, client };
     }, [signer, client]);
     useEffect(() => {
@@ -200,12 +201,7 @@ function MintStudio({
                         });
                 })
                 .catch(() => {
-                    if (active)
-                        setAccount({
-                            signer,
-                            address:
-                                "Could not read the address. Reconnect your wallet and try again.",
-                        });
+                    if (active) setAccount({ signer });
                 });
         return () => {
             active = false;
@@ -233,10 +229,18 @@ function MintStudio({
         validation = (error as Error).message;
     }
     const key = JSON.stringify([mode, dnas, feeRate, decoder?.id]);
+    const activeAccount = signer && account?.signer === signer ? account : null;
+    const readingAddress = !!signer && !activeAccount;
+    const candidate = preview?.key === key ? preview : null;
     const plan =
-        preview?.key === key && preview.plan.signer === signer && preview.plan.client === client
-            ? preview.plan
-            : null;
+        candidate &&
+        resolveMintPreview(candidate, {
+            walletName: wallet?.name,
+            signerName: signerInfo?.name,
+            signer,
+            client,
+            address: activeAccount?.address,
+        });
     const recorded =
         !!plan &&
         journal.entries.some(
@@ -356,14 +360,15 @@ function MintStudio({
                         </Stack>
                         {signer && (
                             <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
-                                {account?.signer === signer
-                                    ? account.address
-                                    : "Reading wallet address…"}
+                                {readingAddress
+                                    ? "Reading wallet address…"
+                                    : (activeAccount?.address ??
+                                      "Could not read the address. Reconnect your wallet and try again.")}
                             </Typography>
                         )}
                         <Typography variant="body2" color="text.secondary">
-                            {account && account.signer === signer && account.capacity
-                                ? `Testnet · Each record locks ${amount(account.capacity)} CKB. A network fee applies per transaction.`
+                            {activeAccount?.capacity
+                                ? `Testnet · Each record locks ${amount(activeAccount.capacity)} CKB. A network fee applies per transaction.`
                                 : "Testnet · Review the locked capacity and network fee before signing."}
                         </Typography>
                         <Box component="details">
@@ -495,12 +500,29 @@ function MintStudio({
                         <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                             <BusyButton
                                 variant="contained"
-                                busy={phase === "prepare"}
-                                busyLabel={progress || "Preparing mint…"}
-                                disabled={busy || !!validation || !signer || sourceBusy || isOpen}
+                                busy={phase === "prepare" || readingAddress}
+                                busyLabel={
+                                    readingAddress
+                                        ? "Reading wallet address…"
+                                        : progress || "Preparing mint…"
+                                }
+                                disabled={
+                                    busy ||
+                                    !!validation ||
+                                    !activeAccount?.address ||
+                                    !wallet ||
+                                    sourceBusy ||
+                                    isOpen
+                                }
                                 onClick={() =>
                                     void run("prepare", async (signal) => {
-                                        if (!signer) return;
+                                        if (
+                                            !signer ||
+                                            !wallet ||
+                                            !signerInfo ||
+                                            !activeAccount?.address
+                                        )
+                                            return;
                                         setPreview(null);
                                         if (signer.client !== client)
                                             throw new Error(
@@ -518,7 +540,16 @@ function MintStudio({
                                             },
                                         );
                                         signal.throwIfAborted();
-                                        setPreview({ key, plan: result });
+                                        if (result.recipient !== activeAccount.address)
+                                            throw new Error(
+                                                "Wallet account changed. Prepare again.",
+                                            );
+                                        setPreview({
+                                            key,
+                                            walletName: wallet.name,
+                                            signerName: signerInfo.name,
+                                            plan: result,
+                                        });
                                     })
                                 }
                             >
@@ -545,6 +576,12 @@ function MintStudio({
                             <Typography variant="caption">
                                 Wait for the decoder source to finish loading.
                             </Typography>
+                        )}
+                        {candidate && !plan && !readingAddress && !busy && !error && (
+                            <Alert severity="warning">
+                                The wallet or connection changed. Check the account and prepare
+                                again.
+                            </Alert>
                         )}
                         {error && (
                             <ErrorNotice
