@@ -4,8 +4,11 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { loadSeedsong } from "../vendor/seedsong-base/wasm/seedsong-js/dist/loader.js";
+import { archive } from "../tools/seedsong-deploy/cluster-receipt.json";
+import build from "../vendor/seedsong-base/wasm/seedsong-js/dist/decoder.json";
 import {
     newSession,
+    validateCollection,
     readSession,
     storageKey,
     responseMarkdown,
@@ -19,7 +22,10 @@ test("fixed collection has 100 unique DNA and reproducible music events", async 
     const wasm = await readFile(
         new URL("../vendor/seedsong-base/wasm/seedsong-js/dist/decoder.wasm", import.meta.url),
     );
-    assert.equal(createHash("sha256").update(wasm).digest("hex"), collection.wasmSha256);
+    // CI can rebuild the same algorithm with a different compiler. Verify each
+    // artifact against its own manifest and compare the actual track outputs.
+    assert.equal(createHash("sha256").update(wasm).digest("hex"), build.sha256);
+    assert.equal(collection.wasmSha256, archive.wasmSha256);
     const music = await loadSeedsong(wasm);
     const document = await readFile(
         new URL("../vendor/seedsong-base/pattern.md", import.meta.url),
@@ -65,6 +71,25 @@ test("fixed collection has 100 unique DNA and reproducible music events", async 
     }
 });
 
+test("the listening manifest cannot mix tracks, ratings or render targets", () => {
+    validateCollection(collection);
+    const [first, second, ...rest] = collection.tracks;
+    for (const change of [
+        { id: second.id },
+        { dna: second.dna },
+        { options: second.options },
+        { sng1Sha256: "" },
+        { durationSeconds: -1 },
+    ]) {
+        assert.throws(() =>
+            validateCollection({
+                ...collection,
+                tracks: [{ ...first, ...change }, second, ...rest],
+            }),
+        );
+    }
+});
+
 test("local session preserves shuffled ordering, per-track scores and partial responses", () => {
     const session = newSession(collection);
     assert.equal(new Set(session.order).size, 100);
@@ -74,6 +99,9 @@ test("local session preserves shuffled ordering, per-track scores and partial re
     assert.deepEqual(readSession(collection, JSON.stringify(session)), session);
     assert.notEqual(storageKey(collection), storageKey({ ...collection, wasmSha256: "other" }));
     assert.throws(() => readSession(collection, "{"), SyntaxError);
+    for (const reviews of [[], { [id]: "bad" }, { [id]: [] }]) {
+        assert.throws(() => readSession(collection, JSON.stringify({ ...session, reviews })));
+    }
     assert.throws(() =>
         readSession(collection, JSON.stringify({ ...session, order: Array(100).fill(id) })),
     );

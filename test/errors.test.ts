@@ -21,6 +21,13 @@ test("timeout recovery is not misclassified as storage failure", () => {
     assert.match(value.title, /connecting/i);
     assert.match(value.action, /reconnect/i);
 });
+test("an empty wallet gets funding instructions instead of a P2P scan warning", () => {
+    const value = friendlyError(
+        "No synchronized ordinary funding Cell is available. Fund the wallet, wait for synchronization and retry.",
+    );
+    assert.match(value.title, /available CKB/);
+    assert.doesNotMatch(value.action, /peer|scan progress/);
+});
 test("browser security, locked tabs and synchronization have actionable explanations", () => {
     assert.match(
         friendlyError("SharedArrayBuffer requires cross-origin isolation").action,

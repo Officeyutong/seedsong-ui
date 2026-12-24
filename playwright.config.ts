@@ -4,6 +4,7 @@ export default defineConfig({
     fullyParallel: false,
     workers: 1,
     timeout: 60_000,
+    expect: { timeout: 15_000 },
     use: {
         baseURL: "http://127.0.0.1:5173",
         headless: false,
@@ -23,9 +24,10 @@ export default defineConfig({
     ],
     webServer: {
         command: process.env.SEEDSONG_PREVIEW
-            ? "npm run preview -- --host 127.0.0.1 --port 5173"
-            : "npm run dev -- --host 127.0.0.1",
-        url: "http://127.0.0.1:5173",
+            ? "npm run preview -- --host 127.0.0.1 --port 5173 --strictPort"
+            : "npm run dev -- --host 127.0.0.1 --port 5173 --strictPort",
+        // Probe loopback directly even when the developer uses an HTTP proxy.
+        port: 5173,
         reuseExistingServer: !process.env.CI,
     },
 });

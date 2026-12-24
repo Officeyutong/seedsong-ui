@@ -21,17 +21,14 @@ import ErrorNotice from "../common/ErrorNotice";
 import { errorMessage, isAbortError } from "../common/errors";
 import { download, nextPaint } from "../common/download";
 import { DecoderEngine, type DecoderSession } from "../decoder/engine";
+import { ensureCollectionDecoder } from "../decoder/collection";
+import { getChainClient } from "../chain/client";
 import type { CoverResult } from "../decoder/types";
 import { useObjectUrl } from "../hooks/useObjectUrl";
 import MusicPlayer from "../views/create/MusicPlayer";
 import TraitList from "../views/create/TraitList";
 import { logError, logInfo, openLogPanel } from "../diagnostics/logs";
-import {
-    loadWalletRecords,
-    verifyGalleryDecoder,
-    type GalleryRecord,
-    type GallerySnapshot,
-} from "./api";
+import { loadWalletRecords, galleryRelease, type GalleryRecord, type GallerySnapshot } from "./api";
 
 import { BurnActions, BurnHistory } from "../gameplay/BurnActions";
 import Ensemble from "../gameplay/Ensemble";
@@ -39,11 +36,18 @@ const PAGE_SIZE = 12;
 interface Props {
     ensemble?: boolean;
     decoder: DecoderSession | null;
+    onDecoderReady: (value: DecoderSession) => void;
     sourceBusy: boolean;
     mintBusy: boolean;
 }
 
-export default function GalleryView({ decoder, sourceBusy, mintBusy, ensemble }: Props) {
+export default function GalleryView({
+    decoder,
+    onDecoderReady,
+    sourceBusy,
+    mintBusy,
+    ensemble,
+}: Props) {
     const { open, close, disconnect, signerInfo, wallet, isOpen } = ccc.useCcc();
     const signer = signerInfo?.signer;
     const [, setReceiptVersion] = useState(0);
@@ -58,6 +62,49 @@ export default function GalleryView({ decoder, sourceBusy, mintBusy, ensemble }:
     const [error, setError] = useState("");
     const controller = useRef<AbortController | null>(null);
     const snapshot = state?.identity === signerInfo ? state?.snapshot : undefined;
+    const [verified, setVerified] = useState<DecoderSession | null>(null);
+    const [decoderError, setDecoderError] = useState("");
+    const [decoderProgress, setDecoderProgress] = useState("");
+    const [retry, setRetry] = useState(0);
+    const playback = verified === decoder ? verified : null;
+    const needsDecoder = !!snapshot?.records.length && !playback;
+    useEffect(() => {
+        if (!needsDecoder || sourceBusy || mintBusy) return;
+        const controller = new AbortController();
+        const { signal } = controller;
+        const report = (message: string) => {
+            signal.throwIfAborted();
+            setDecoderProgress(message);
+            logInfo("Gallery", message);
+        };
+        void Promise.resolve()
+            .then(async () => {
+                if (signal.aborted) return;
+                setDecoderError("");
+                report("Checking the collection’s music decoder…");
+                const client = getChainClient();
+                const release = await galleryRelease(client);
+                let resolved = decoder;
+                await ensureCollectionDecoder(
+                    client,
+                    release,
+                    decoder?.info.package.reference,
+                    report,
+                    signal,
+                    (value) => {
+                        resolved = value;
+                        onDecoderReady(value);
+                    },
+                );
+                if (!signal.aborted) setVerified(resolved);
+            })
+            .catch((error) => {
+                if (signal.aborted) return;
+                setDecoderError(errorMessage(error));
+                logError("Gallery", errorMessage(error));
+            });
+        return () => controller.abort();
+    }, [needsDecoder, sourceBusy, mintBusy, decoder, onDecoderReady, retry]);
     useEffect(() => {
         const abort = new AbortController();
         controller.current = abort;
@@ -198,6 +245,31 @@ export default function GalleryView({ decoder, sourceBusy, mintBusy, ensemble }:
                                 See Logs for their OutPoints.
                             </Alert>
                         )}
+                        {needsDecoder &&
+                            (decoderError ? (
+                                <Stack spacing={1}>
+                                    <ErrorNotice
+                                        error={decoderError}
+                                        context="Could not load the collection decoder"
+                                    />
+                                    <BusyButton
+                                        sx={{ alignSelf: "flex-start" }}
+                                        disabled={sourceBusy || mintBusy}
+                                        onClick={() => setRetry((n) => n + 1)}
+                                    >
+                                        Retry loading decoder
+                                    </BusyButton>
+                                </Stack>
+                            ) : (
+                                <Stack spacing={1}>
+                                    <LinearProgress aria-label="Loading collection decoder" />
+                                    <Typography role="status" variant="body2">
+                                        {sourceBusy || mintBusy
+                                            ? "Waiting for the current operation…"
+                                            : decoderProgress}
+                                    </Typography>
+                                </Stack>
+                            ))}
                         {!snapshot.records.length ? (
                             <Alert severity="info">
                                 No Seedsong records were found in the synchronized wallet addresses.
@@ -207,15 +279,15 @@ export default function GalleryView({ decoder, sourceBusy, mintBusy, ensemble }:
                             <Ensemble
                                 key={snapshot.checkedAt}
                                 records={snapshot.records}
-                                decoder={decoder}
-                                loadingDecoder={sourceBusy && !decoder}
+                                decoder={playback}
+                                loadingDecoder={needsDecoder && !decoderError}
                             />
                         ) : (
                             <Collection
                                 onSaved={() => setReceiptVersion((v) => v + 1)}
                                 key={snapshot.checkedAt}
                                 records={snapshot.records}
-                                decoder={decoder}
+                                decoder={playback}
                                 disabled={sourceBusy || mintBusy}
                             />
                         )}
@@ -316,9 +388,6 @@ function Collection({
                     return;
                 }
                 setCoverBusy(true);
-                setCoverProgress("Verifying the collection's decoder release…");
-                await verifyGalleryDecoder(decoder.info.package.reference);
-                if (!active) return;
                 for (const [index, record] of visible.entries()) {
                     setCoverProgress(`Decoding covers ${index + 1}/${visible.length}…`);
                     const cover = await ownEngine.cover(record.dna);
@@ -386,11 +455,6 @@ function Collection({
     };
     return (
         <Stack spacing={3}>
-            {!decoder && (
-                <Alert severity="info">
-                    Load a decoder in Settings to preview covers and generate music.
-                </Alert>
-            )}
             {coverBusy && (
                 <Stack spacing={1}>
                     <LinearProgress />
@@ -564,7 +628,7 @@ function Collection({
                             variant="contained"
                             busy={rendering || coverBusy}
                             busyLabel={coverBusy ? "Loading artwork…" : "Generating music…"}
-                            disabled={!ready || disabled}
+                            disabled={!decoder || !ready || disabled}
                             onClick={() => void render()}
                         >
                             Generate music
@@ -597,9 +661,11 @@ function Collection({
                     </Stack>
                     <Typography variant="caption" color="text.secondary">
                         Decoder:{" "}
-                        {decoder?.info.package.reference.source === "chain"
-                            ? "Loaded from a CKB Cell"
-                            : "Bundled with this website"}
+                        {!decoder
+                            ? "Unavailable"
+                            : decoder.info.package.reference.source === "chain"
+                              ? "Loaded from a CKB Cell"
+                              : "Bundled with this website"}
                         . Music is generated locally; select Play below when it is ready.
                     </Typography>
                     <MusicPlayer

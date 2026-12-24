@@ -6,7 +6,6 @@ import { getChainClient, type LightClientCkb } from "../chain/client";
 import { abortable } from "../chain/runtime";
 import { TESTNET_GENESIS } from "../chain/config";
 import { formatDna, parseDna } from "../common/dna";
-import type { DecoderReference } from "../decoder/types";
 import { logInfo, logWarn } from "../diagnostics/logs";
 
 export interface GalleryRecord {
@@ -128,21 +127,11 @@ export async function loadWalletRecords(
     };
 }
 
-/** The selected engine must match the collection's pinned music release. */
-export async function verifyGalleryDecoder(reference: DecoderReference) {
-    const cluster = await spore.findCluster(getChainClient(), CLUSTER_ID);
+/** Resolve once for the whole wallet snapshot, independent of pagination. */
+export async function galleryRelease(client: ccc.Client) {
+    const cluster = await spore.findCluster(client, CLUSTER_ID);
     if (!cluster || cluster.cell.cellOutput.type?.hash() !== CLUSTER_TYPE_HASH)
-        throw new Error(
-            "The Seedsong Cluster could not be verified. Wait for synchronization and retry.",
-        );
+        throw new Error("The Seedsong Cluster could not be verified. Refresh and retry.");
     const metadata = JSON.parse(unpackToRawClusterData(cluster.cell.outputData).description);
-    const release = metadata?.seedsong?.music?.decoder;
-    if (
-        !reference.wasmHash ||
-        reference.wasmHash !== release?.wasm_sha256 ||
-        (reference.source === "chain" && reference.archiveHash !== release?.data_hash)
-    )
-        throw new Error(
-            "The selected decoder differs from the collection's release. Open Settings and load the deployed decoder ZIP before playing these records.",
-        );
+    return metadata?.seedsong?.music?.decoder;
 }

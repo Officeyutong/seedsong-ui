@@ -1,6 +1,6 @@
 import { ccc } from "@ckb-ccc/core";
 import { unzipSync, strFromU8 } from "fflate";
-import type { DecoderPackage } from "./types";
+import type { DecoderHashes, DecoderPackage } from "./types";
 const MAX_ZIP = 8 * 1024 * 1024;
 const MAX_EXPANDED = 16 * 1024 * 1024;
 export async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
@@ -10,8 +10,14 @@ export async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
     return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 /** Verify the complete manifest before any downloaded JS is imported. */
-export async function unpackDecoder(bytes: Uint8Array<ArrayBuffer>): Promise<DecoderPackage> {
+export async function unpackDecoder(
+    bytes: Uint8Array<ArrayBuffer>,
+    expected?: DecoderHashes,
+): Promise<DecoderPackage> {
     if (bytes.length > MAX_ZIP) throw new Error("Decoder ZIP exceeds the 8 MiB limit.");
+    const archiveHash = ccc.hashCkb(bytes);
+    if (expected && archiveHash !== expected.dataHash)
+        throw new Error("Decoder ZIP does not match the collection archive hash.");
     let expanded = 0;
     const names = new Set<string>();
     const files = unzipSync(bytes, {
@@ -64,6 +70,8 @@ export async function unpackDecoder(bytes: Uint8Array<ArrayBuffer>): Promise<Dec
         build.sha256 !== (await sha256(wasm))
     )
         throw new Error("WASM does not match its build manifest.");
+    if (expected && build.sha256 !== expected.wasmSha256)
+        throw new Error("Decoder WASM does not match the collection release.");
     const text = (name: string) => new TextDecoder("utf-8", { fatal: true }).decode(required(name));
     return {
         source: "chain",
@@ -74,6 +82,6 @@ export async function unpackDecoder(bytes: Uint8Array<ArrayBuffer>): Promise<Dec
             music: text("spec.md"),
             legacy: text("spec-v1.md"),
         },
-        reference: { source: "chain", archiveHash: ccc.hashCkb(bytes), wasmHash: build.sha256 },
+        reference: { source: "chain", archiveHash, wasmHash: build.sha256 },
     };
 }

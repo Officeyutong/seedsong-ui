@@ -6,6 +6,7 @@ import { decodeGalleryRecord, type GalleryRecord } from "../gallery/api";
 import {
     CLUSTER_ID,
     CLUSTER_TYPE_HASH,
+    recordData,
     requireTestnet,
     verifyRecords,
     type MintRecord,
@@ -93,11 +94,7 @@ export async function prepareBurn(
             tx,
             to: owner.script,
             clusterMode: "skip",
-            data: {
-                clusterId: CLUSTER_ID,
-                contentType: "dob/1",
-                content: new TextEncoder().encode(JSON.stringify({ dna })),
-            },
+            data: recordData(dna),
         });
         tx = created.tx;
         child = { dna, sporeId: created.id, outputIndex };
@@ -131,6 +128,7 @@ export async function prepareBurn(
     )
         throw new Error("Unexpected fee or change. Nothing has been signed.");
     return {
+        signer,
         tx,
         hash: tx.hash(),
         fee,
@@ -151,28 +149,36 @@ export type BurnReceipt = {
     transport?: "rpc" | "light-client";
 };
 export function receipts(): BurnReceipt[] {
+    const isHash = (value: unknown) => typeof value === "string" && /^0x[a-f0-9]{64}$/i.test(value);
     const data: unknown = JSON.parse(localStorage.getItem("seedsong.burns.v1") ?? "[]");
     if (
         !Array.isArray(data) ||
         !data.every(
             (r) =>
                 r &&
-                typeof r.hash === "string" &&
+                isHash(r.hash) &&
                 typeof r.signed === "string" &&
-                Array.isArray(r.parents),
+                /^0x(?:[a-f0-9]{2})+$/i.test(r.signed) &&
+                typeof r.recipient === "string" &&
+                Array.isArray(r.parents) &&
+                r.parents.every(isHash) &&
+                (r.child === undefined
+                    ? r.parents.length === 1
+                    : r.parents.length === 2 && isHash(r.child)),
         )
     )
         throw new Error("Invalid saved gameplay receipt format.");
     return data;
 }
 export async function signBurn(signer: ccc.Signer, plan: BurnPlan, current: () => boolean) {
-    if (
-        plan.tx.hash() !== plan.hash ||
-        (await signer.getRecommendedAddress()) !== plan.recipient ||
-        !current()
-    )
-        throw new Error("Wallet or preview changed. Review again.");
     const client = getChainClient();
+    const valid = () =>
+        current() &&
+        signer === plan.signer &&
+        signer.client === client &&
+        plan.tx.hash() === plan.hash;
+    if (!valid()) throw new Error("Wallet or preview changed. Review again.");
+    await requireTestnet(client);
     for (const input of plan.tx.inputs) {
         if (
             (await client.cache.isUnusable(input.previousOutput)) ||
@@ -180,7 +186,10 @@ export async function signBurn(signer: ccc.Signer, plan: BurnPlan, current: () =
         )
             throw new Error("An input is spent, reserved or unavailable. Refresh your records.");
     }
-    if (!current()) throw new Error("Review expired.");
+    if ((await signer.getRecommendedAddress()) !== plan.recipient || !valid())
+        throw new Error("Wallet or preview changed. Review again.");
+    // Check the existing journal before asking for an irreversible wallet action.
+    receipts();
     const signed = await signer.signTransaction(plan.tx.clone());
     if (signed.hash() !== plan.hash) throw new Error("Wallet changed the reviewed transaction.");
     const receipt: BurnReceipt = {
@@ -195,7 +204,14 @@ export async function signBurn(signer: ccc.Signer, plan: BurnPlan, current: () =
         "seedsong.burns.v1",
         JSON.stringify([receipt, ...receipts().filter((r) => r.hash !== plan.hash)]),
     );
-    if (!current()) throw new Error("Signed receipt saved. Wallet changed before broadcast.");
-    await client.sendTransaction(signed, "passthrough");
+    const account = valid()
+        ? await signer.getRecommendedAddress().catch(() => undefined)
+        : undefined;
+    if (account !== plan.recipient || !valid())
+        throw new Error("Signed receipt saved. Wallet changed before broadcast.");
+    if ((await client.sendTransaction(signed, "passthrough")) !== receipt.hash)
+        throw new Error(
+            "The node returned a different transaction hash. Check the saved receipt before retrying.",
+        );
     return receipt;
 }

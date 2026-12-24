@@ -4,6 +4,8 @@ import * as spore from "@ckb-ccc/spore";
 import * as sporeA from "@ckb-ccc/spore/advanced";
 import { formatDna, parseDna } from "../common/dna";
 import type { DecoderReference } from "../decoder/types";
+import type { DecoderSession } from "../decoder/engine";
+import { ensureCollectionDecoder } from "../decoder/collection";
 
 import {
     addPublicMintProof,
@@ -17,10 +19,12 @@ import { getChainClient, LightClientCkb, RpcCkb, chainTransport } from "../chain
 import { addFundingInput, sameOutput, transactionFromBytes } from "../chain/codec";
 import { completeMintFee } from "./fee";
 
-export const CLUSTER_ID = "0xcac704319425b5ba589b62fb4df55307909c77db8a9ee5ead5d3e8bfaaa27abe";
-export const CLUSTER_TYPE_HASH =
-    "0x519d48285f2694edd2045317ccf3251fa3f2e4a00355de83db5e70ad889b93b3";
-export const TESTNET_GENESIS = "0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606";
+import { clusterId, clusterTypeHash } from "../../../tools/seedsong-deploy/cluster-receipt.json";
+import { TESTNET_GENESIS } from "../chain/config";
+
+export { TESTNET_GENESIS };
+export const CLUSTER_ID = ccc.hexFrom(clusterId);
+export const CLUSTER_TYPE_HASH = ccc.hexFrom(clusterTypeHash);
 export const MAX_BATCH = 50;
 export const SPORE_CODE_HASH = "0x685a60219309029d01310311dba953d67029170ca4848a4ff638e57002130a0d";
 export interface MintRecord {
@@ -34,6 +38,7 @@ export interface MintReceipt {
     createdAt: string;
     rpcUrl?: string; // Legacy receipt provenance; never used for requests.
     transport?: "light-client" | "rpc";
+    statusTransport?: "light-client" | "rpc";
     clusterId: string;
     recipient: string;
     txHash: ccc.Hex;
@@ -106,12 +111,36 @@ async function requireOwner(signer: ccc.Signer, lock: ccc.Script) {
         );
     }
 }
+export function recordData(dna: string) {
+    return {
+        contentType: "dob/1",
+        content: new TextEncoder().encode(JSON.stringify({ dna })),
+        clusterId: CLUSTER_ID,
+    };
+}
+
+/** Both DNA and Spore IDs have fixed widths. The recipient lock can vary by wallet. */
+export function recordCapacity(lock: ccc.Script): bigint {
+    const tx = ccc.Transaction.from({});
+    tx.addOutput(
+        {
+            lock,
+            type: { codeHash: SPORE_CODE_HASH, hashType: "data1", args: "0x" + "00".repeat(32) },
+        },
+        sporeA.packRawSporeData(recordData("00".repeat(32))),
+    );
+    return tx.outputs[0].capacity;
+}
+
 /** One atomic transaction for the complete batch. No signature or broadcast. */
 export async function prepareMint(
     signer: ccc.Signer,
     values: string[],
-    reference: DecoderReference,
-    options: Operation & { feeRate?: bigint } = {},
+    reference: DecoderReference | undefined,
+    options: Operation & {
+        feeRate?: bigint;
+        onDecoderReady?: (decoder: DecoderSession) => void;
+    } = {},
 ): Promise<MintPlan> {
     const dnas = normalizeDnas(values);
     const feeRate = options.feeRate ?? 1000n;
@@ -150,18 +179,17 @@ export async function prepareMint(
     if (!publicMint) await requireOwner(signer, clusterOwner);
     const metadata = JSON.parse(sporeA.unpackToRawClusterData(live.outputData).description);
     const released = metadata?.seedsong?.music?.decoder;
-    if (
-        released?.wasm_sha256 !== reference.wasmHash ||
-        (reference.source === "chain" && released?.data_hash !== reference.archiveHash)
-    ) {
-        throw new Error(
-            "The selected decoder differs from this Cluster's release. Load the deployed ZIP in Decoder source before minting.",
-        );
-    }
+    await ensureCollectionDecoder(
+        client,
+        released,
+        reference,
+        progress,
+        options.signal,
+        options.onDecoderReady,
+    );
     progress("Requesting the wallet recipient address…");
     const recipient = await signer.getRecommendedAddressObj();
     progress(`Building record 1 / ${dnas.length}…`);
-    const content = (dna: string) => new TextEncoder().encode(JSON.stringify({ dna }));
     const base = ccc.Transaction.from({});
     progress("Finding the first wallet funding Cell…");
     await addFundingInput(signer, base);
@@ -195,7 +223,7 @@ export async function prepareMint(
         signer,
         tx: base,
         to: recipient.script,
-        data: { contentType: "dob/1", content: content(dnas[0]), clusterId: CLUSTER_ID },
+        data: recordData(dnas[0]),
         clusterMode: "skip",
     });
     const firstIndex = tx.outputs.findIndex((output) => output.type?.args === id);
@@ -209,11 +237,7 @@ export async function prepareMint(
         progress(`Building record ${records.length + 1} / ${dnas.length}…`);
         const outputIndex = tx.outputs.length;
         id = ccc.hashTypeId(tx.inputs[0], outputIndex);
-        const packed = sporeA.packRawSporeData({
-            contentType: "dob/1",
-            content: content(dna),
-            clusterId: CLUSTER_ID,
-        });
+        const packed = sporeA.packRawSporeData(recordData(dna));
         tx.addOutput(
             {
                 lock: recipient.script,
@@ -240,6 +264,7 @@ export async function prepareMint(
             );
     }
     const fee = (await tx.getInputsCapacity(client)) - tx.getOutputsCapacity();
+    cancelled(options.signal);
     if (fee < 0n) throw new Error("The mint transaction is not balanced.");
     return {
         tx,
@@ -347,11 +372,16 @@ export async function signAndSubmitMint(plan: MintPlan, options: Submission): Pr
             throw new Error("Missing public mint authorization proof.");
         await requireOwner(plan.signer, plan.ownerLock);
     }
-    if ((await plan.signer.getRecommendedAddress()) !== plan.recipient)
-        throw new Error("Wallet account changed. Prepare again.");
     logInfo("Mint", "Verifying every input is still live before wallet approval…");
     options.onProgress?.("Verifying funding and authorization Cells before wallet approval…");
     await requireLiveInputs(plan.client, plan.tx);
+    if (
+        (await plan.signer.getRecommendedAddress()) !== plan.recipient ||
+        plan.signer.client !== plan.client ||
+        options.isCurrent?.() === false ||
+        plan.tx.hash() !== plan.txHash
+    )
+        throw new Error("Wallet account or mint preview changed. Prepare again.");
     logInfo("Mint", "Waiting for wallet approval…");
     options.onProgress?.("Waiting for wallet approval…");
     const signed = await plan.signer.signTransaction(plan.tx.clone());
@@ -377,59 +407,76 @@ export async function signAndSubmitMint(plan: MintPlan, options: Submission): Pr
     logInfo("Mint", `Wallet signed ${receipt.txHash}; saving the receipt before broadcast.`);
     options.persist(receipt);
     options.onUpdate?.(receipt);
-    if (options.isCurrent?.() === false) return receipt;
-    logInfo("Mint", `Broadcasting signed transaction ${receipt.txHash}…`);
-    options.onProgress?.("Submitting the signed transaction…");
-    return broadcast(signed, receipt, plan.client, options);
+    return broadcast(signed, receipt, plan.client, options, plan.signer);
 }
 async function broadcast(
     tx: ccc.Transaction,
     receipt: MintReceipt,
     client: ccc.Client,
     options: Submission,
+    signer?: ccc.Signer,
 ): Promise<MintReceipt> {
-    let next: MintReceipt;
-    try {
-        options.onProgress?.("Verifying funding and authorization Cells before submission…");
-        await requireLiveInputs(client, tx);
-        options.onProgress?.("Submitting the signed transaction…");
-        const returned = await client.sendTransaction(tx, "passthrough");
-        if (returned !== receipt.txHash)
-            throw new Error("The connection returned a different transaction hash.");
-        next = {
-            ...receipt,
-            transport: chainTransport(client),
-            status: chainTransport(client) === "rpc" ? "submitted" : "queued",
-            message:
-                chainTransport(client) === "rpc"
-                    ? "Submitted to the selected node. Awaiting chain confirmation."
-                    : "Queued in this browser's light client. Remote peer acceptance and chain confirmation are not yet verified.",
-        };
-        logInfo(
-            "Mint",
-            chainTransport(client) === "rpc"
-                ? `Transaction ${returned} accepted by the selected node; awaiting chain confirmation.`
-                : `Transaction ${returned} queued locally; remote acceptance is not yet verified.`,
-        );
-    } catch (error) {
-        logWarn(
-            "Mint",
-            `${error instanceof UnavailableMintInputError ? "Input validation rejected transaction" : "Queue result unknown"} ${receipt.txHash}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-        next = {
-            ...receipt,
-            status: error instanceof UnavailableMintInputError ? "rejected" : "unknown",
-            message: error instanceof Error ? error.message : "The broadcast result is unknown.",
-        };
-    }
+    const next = await submit();
     options.persist(next);
     options.onUpdate?.(next);
     return next;
+
+    async function submit(): Promise<MintReceipt> {
+        const held = {
+            ...receipt,
+            message:
+                "The wallet or connection changed, or the operation was cancelled. The signed transaction is saved locally. No new submission was made.",
+        };
+        if (options.isCurrent?.() === false) return held;
+        try {
+            options.onProgress?.("Verifying funding and authorization Cells before submission…");
+            await requireLiveInputs(client, tx);
+            const address = signer
+                ? await signer.getRecommendedAddress().catch(() => undefined)
+                : undefined;
+            if (
+                (signer && (signer.client !== client || address !== receipt.recipient)) ||
+                options.isCurrent?.() === false
+            )
+                return held;
+            options.onProgress?.("Submitting the signed transaction…");
+            const returned = await client.sendTransaction(tx, "passthrough");
+            if (returned !== receipt.txHash)
+                throw new Error("The connection returned a different transaction hash.");
+            const rpc = chainTransport(client) === "rpc";
+            logInfo(
+                "Mint",
+                rpc
+                    ? `Transaction ${returned} accepted by the selected node; awaiting chain confirmation.`
+                    : `Transaction ${returned} queued locally; remote acceptance is not yet verified.`,
+            );
+            return {
+                ...receipt,
+                transport: chainTransport(client),
+                statusTransport: chainTransport(client),
+                status: rpc ? "submitted" : "queued",
+                message: rpc
+                    ? "Submitted to the selected node. Awaiting chain confirmation."
+                    : "Queued in this browser's light client. Remote peer acceptance and chain confirmation are not yet verified.",
+            };
+        } catch (error) {
+            logWarn(
+                "Mint",
+                `${error instanceof UnavailableMintInputError ? "Input validation rejected transaction" : "Queue result unknown"} ${receipt.txHash}: ${error instanceof Error ? error.message : String(error)}`,
+            );
+            return {
+                ...receipt,
+                status: error instanceof UnavailableMintInputError ? "rejected" : "unknown",
+                message:
+                    error instanceof Error ? error.message : "The broadcast result is unknown.",
+            };
+        }
+    }
 }
 /** Legacy receipt URLs are ignored; query the currently selected connection. */
 export async function checkMint(
     receipt: MintReceipt,
-    client: Pick<LightClientCkb, "fetchTransactionStatus" | "getCellLiveOnChain"> &
+    client: Pick<LightClientCkb | RpcCkb, "fetchTransactionStatus" | "getCellLiveOnChain"> &
         Pick<ccc.Client, "getHeaderByNumber"> &
         Partial<Pick<ccc.Client, "cache">> = getChainClient(),
 ): Promise<MintReceipt> {
@@ -470,7 +517,9 @@ export async function checkMint(
         }
         // Release only the live input reservations of this impossible transaction;
         // never clear other pending transactions or trust its unconfirmed outputs.
-        if (client.cache) {
+        if (client instanceof RpcCkb) {
+            await client.releaseRejected(tx, live);
+        } else if (client.cache) {
             await client.cache.markUnusable(
                 tx.outputs.map((_, index) => ({ txHash: tx.hash(), index })),
             );
@@ -482,7 +531,7 @@ export async function checkMint(
             message: new UnavailableMintInputError(missing).message,
         };
     }
-    if (!response)
+    if (!response || response.status === "unknown" || response.status === "sent")
         return {
             ...receipt,
             status: "unknown",
@@ -492,11 +541,13 @@ export async function checkMint(
     if (client instanceof RpcCkb)
         return {
             ...receipt,
+            statusTransport: "rpc",
             status: "submitted",
             message: "The node has the transaction. Awaiting chain confirmation.",
         };
     return {
         ...receipt,
+        statusTransport: "light-client",
         status: "queued",
         message:
             "The SDK reports a local pending transaction, not remote acceptance. Its inputs are live; check again for a verified chain confirmation.",
@@ -508,7 +559,11 @@ export async function resubmitMint(
     client = getChainClient(),
 ): Promise<MintReceipt> {
     const checked = await checkMint(receipt, client);
-    if (checked.status === "committed" || checked.status === "rejected") {
+    if (
+        checked.status === "committed" ||
+        checked.status === "rejected" ||
+        checked.status === "submitted"
+    ) {
         options.persist(checked);
         options.onUpdate?.(checked);
         return checked;
@@ -529,16 +584,37 @@ export function readMintHistory(): MintReceipt[] {
             (entry: MintReceipt) =>
                 entry != null &&
                 entry.schema === "seedsong-mint/1" &&
+                entry.clusterId === CLUSTER_ID &&
                 Array.isArray(entry.records) &&
+                entry.records.length > 0 &&
+                entry.records.length <= MAX_BATCH &&
+                entry.records.every(
+                    (record) =>
+                        record &&
+                        typeof record.dna === "string" &&
+                        /^[a-f0-9]{64}$/.test(record.dna) &&
+                        typeof record.sporeId === "string" &&
+                        /^0x[a-f0-9]{64}$/.test(record.sporeId) &&
+                        Number.isSafeInteger(record.outputIndex) &&
+                        record.outputIndex >= 0,
+                ) &&
+                ["signed", "queued", "submitted", "committed", "unknown", "rejected"].includes(
+                    entry.status,
+                ) &&
+                (entry.message === undefined || typeof entry.message === "string") &&
                 typeof entry.txHash === "string" &&
-                typeof entry.signedTransaction === "string",
+                /^0x[a-f0-9]{64}$/.test(entry.txHash) &&
+                typeof entry.signedTransaction === "string" &&
+                /^0x(?:[a-f0-9]{2})+$/i.test(entry.signedTransaction),
         )
     )
         throw new Error(
             "Saved mint history is unreadable. Export or recover browser storage before minting.",
         );
     return (entries as MintReceipt[]).map((entry) =>
-        entry.status === "submitted" && entry.transport === "light-client"
+        entry.status === "submitted" &&
+        entry.transport === "light-client" &&
+        entry.statusTransport !== "rpc"
             ? {
                   ...entry,
                   status: "queued",

@@ -15,8 +15,6 @@ import {
 } from "@mui/material";
 import type { RenderedWav, RenderOptions, Participants } from "seedsong-js";
 import type { GalleryRecord } from "../gallery/api";
-import { archive as release, clusterId } from "../../../tools/seedsong-deploy/cluster-receipt.json";
-import { CLUSTER_ID } from "../mint/api";
 import { logInfo, logError } from "../diagnostics/logs";
 import type { DecoderSession, DecoderEngine } from "../decoder/engine";
 import { useObjectUrl } from "../hooks/useObjectUrl";
@@ -138,15 +136,6 @@ export default function Ensemble({
         setAudio(null);
         setError("");
         try {
-            const reference = decoder.info.package.reference;
-            if (
-                clusterId !== CLUSTER_ID ||
-                reference.wasmHash !== release.wasmSha256 ||
-                (reference.source === "chain" && reference.archiveHash !== release.dataHash)
-            )
-                throw new Error(
-                    "This decoder differs from the deployed Seedsong release. Load the collection decoder in Settings.",
-                );
             report("Starting the local music Worker…");
             await worker.initialize();
             if (engine.current !== worker) return;

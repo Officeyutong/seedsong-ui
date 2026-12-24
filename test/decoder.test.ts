@@ -50,6 +50,24 @@ test("ZIP decoder preserves the archived documents and validates both hash forma
     assert.deepEqual(decoded.wasm, files["decoder.wasm"]);
     assert.equal(decoded.reference.archiveHash, ccc.hashCkb(bytes));
 });
+test("an internally consistent ZIP must also match both collection hashes before import", async () => {
+    const files = await fixture();
+    const bytes = zipSync(files);
+    const expected = {
+        dataHash: ccc.hashCkb(bytes),
+        wasmSha256: await sha256(files["decoder.wasm"]),
+    };
+    const decoded = await unpackDecoder(bytes, expected);
+    assert.equal(decoded.reference.wasmHash, expected.wasmSha256);
+    await assert.rejects(
+        unpackDecoder(bytes, { ...expected, dataHash: "0x" + "00".repeat(32) }),
+        /collection archive hash/,
+    );
+    await assert.rejects(
+        unpackDecoder(bytes, { ...expected, wasmSha256: "00".repeat(32) }),
+        /collection release/,
+    );
+});
 test("tampered or undeclared archive content is rejected before loading JS", async () => {
     const files = await fixture();
     files["loader.js"] = strToU8("changed code");

@@ -1,7 +1,11 @@
 import { connectionMode, readRpcUrl } from "./connection";
 import { ccc } from "@ckb-ccc/core";
-import { TESTNET_SCRIPTS, type ClientCollectableSearchKeyLike } from "@ckb-ccc/core/advancedBarrel";
-import { logInfo } from "../diagnostics/logs";
+import {
+    JsonRpcTransformers,
+    TESTNET_SCRIPTS,
+    type ClientCollectableSearchKeyLike,
+} from "@ckb-ccc/core/advancedBarrel";
+import { logInfo, logWarn } from "../diagnostics/logs";
 import { mintSubscriptions } from "./mintScripts";
 import { LIGHT_CLIENT_URL } from "./config";
 import { pause, deadline, chainRuntime } from "./runtime";
@@ -271,16 +275,87 @@ export class LightClientCkb extends ccc.Client {
 
 /** Fast mode queries the selected full node and indexer; it does not start a local scan. */
 export class RpcCkb extends ccc.ClientPublicTestnet {
+    // CCC tracks unusable outpoints but not which submission reserved each one.
+    private readonly reservations = new Map<ccc.Hex, ccc.Hex>();
     constructor(url = readRpcUrl()) {
         super({ url, timeout: 30000 });
+    }
+    async sendTransaction(...args: Parameters<ccc.Client["sendTransaction"]>) {
+        const tx = ccc.Transaction.from(args[0]);
+        const hash = await this.sendTransactionNoCache(tx, args[1]);
+        if (hash !== tx.hash()) throw new Error("The node returned a different transaction hash.");
+        for (const input of tx.inputs)
+            this.reservations.set(ccc.hexFrom(input.previousOutput.toBytes()), hash);
+        await this.cache.markTransactions(tx);
+        return hash;
+    }
+    async releaseRejected(tx: ccc.Transaction, knownLive?: ccc.Cell[]) {
+        const hash = tx.hash();
+        await this.cache.markUnusable(tx.outputs.map((_, index) => ({ txHash: hash, index })));
+        for (const { previousOutput } of tx.inputs) {
+            const key = ccc.hexFrom(previousOutput.toBytes());
+            if (this.reservations.get(key) !== hash) continue;
+            try {
+                const live = knownLive
+                    ? knownLive.find((cell) => cell.outPoint.eq(previousOutput))
+                    : await this.getCellLiveOnChain(previousOutput);
+                // Another submission may have reserved this input during the lookup.
+                if (this.reservations.get(key) !== hash) continue;
+                this.reservations.delete(key);
+                if (live) await this.cache.markUsable(live);
+            } catch {
+                logWarn(
+                    "RPC",
+                    "Could not verify a rejected transaction input. Check its status again to retry.",
+                );
+            }
+        }
     }
     async getCellLiveOnChain(point: ccc.OutPointLike, _indexByOwner = false) {
         return this.getCellLiveNoCache(point, true, false);
     }
-    async fetchTransactionStatus(hash: ccc.HexLike, hint?: ccc.TransactionLike) {
-        if (hint && ccc.Transaction.from(hint).hash() !== ccc.hexFrom(hash))
+    async fetchTransactionStatus(
+        hash: ccc.HexLike,
+        hint?: ccc.TransactionLike,
+    ): Promise<
+        | ccc.ClientTransactionResponse
+        | { status: "rejected"; reason?: string; transaction?: never }
+        | undefined
+    > {
+        const known = hint && ccc.Transaction.from(hint);
+        if (known && known.hash() !== ccc.hexFrom(hash))
             throw new Error("Transaction hint hash mismatch.");
-        return this.getTransactionNoCache(hash);
+        // CCC's normal transformer drops tx_status when transaction is null.
+        // A node can still report a rejection and its reason in that case.
+        const result = (await this.send(
+            this.buildPayload("get_transaction", [ccc.hexFrom(hash)]),
+        )) as Parameters<typeof JsonRpcTransformers.transactionResponseTo>[0] | null;
+        if (!result) return undefined;
+        const { status, reason } = result.tx_status;
+        if (
+            !["unknown", "pending", "proposed", "committed", "rejected", "sent"].includes(status) ||
+            (reason != null && typeof reason !== "string")
+        )
+            throw new Error("Invalid transaction status from the testnet node.");
+        if (!result.transaction) {
+            if (status === "unknown") return undefined;
+            if (status === "rejected") {
+                if (known) await this.releaseRejected(known);
+                return { status, reason };
+            }
+            throw new Error("Incomplete transaction response from the testnet node.");
+        }
+        const response = JsonRpcTransformers.transactionResponseTo(result);
+        if (response?.transaction.hash() !== ccc.hexFrom(hash))
+            throw new Error("The testnet node returned a different transaction.");
+        if (status === "rejected") await this.releaseRejected(response.transaction);
+        if (status === "committed") {
+            for (const { previousOutput } of response.transaction.inputs) {
+                const key = ccc.hexFrom(previousOutput.toBytes());
+                if (this.reservations.get(key) === ccc.hexFrom(hash)) this.reservations.delete(key);
+            }
+        }
+        return response;
     }
     async *findCells(
         key: ClientCollectableSearchKeyLike,

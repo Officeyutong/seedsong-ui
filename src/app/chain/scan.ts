@@ -1,13 +1,15 @@
+import { archive, clusterOutPoint } from "../../../tools/seedsong-deploy/cluster-receipt.json";
+
 /** Testnet deployment metadata. Update alongside a new Cluster/decoder release.
  * Heights are inclusive creation heights, not light-client scan cursors.
  */
 export const SCAN_DEPLOYMENTS = {
     cluster: {
-        txHash: "0x23f41fabe26d45ef711ad8a1c2f169635cad16e5963f44df114b02694e1b2602",
+        txHash: clusterOutPoint.tx_hash,
         height: 22932334n,
     },
     decoder: {
-        txHash: "0x4d54a43844847bd053b8cedf6bf70deb5cdb5904a43378f6db7c4426887a22ba",
+        txHash: archive.outPoint.tx_hash,
         height: 22931557n,
     },
 } as const;

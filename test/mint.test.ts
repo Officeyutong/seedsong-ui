@@ -8,6 +8,8 @@ import {
     TESTNET_GENESIS,
     generateBatchDna,
     normalizeDnas,
+    recordCapacity,
+    readMintHistory,
     signAndSubmitMint,
     verifyRecords,
     resubmitMint,
@@ -49,6 +51,51 @@ function transaction(count: number) {
     }
     return { tx, records };
 }
+
+test("capacity reflects the recipient lock, including the two extra bytes in a JoyID lock", async () => {
+    const client = new RpcCkb("https://example.invalid/");
+    const joy = await ccc.Script.fromKnownScript(
+        client,
+        ccc.KnownScript.JoyId,
+        "0x0001" + "11".repeat(20),
+    );
+    assert.equal(recordCapacity(lock), transaction(1).tx.outputs[0].capacity);
+    assert.equal(recordCapacity(lock), 26500000000n);
+    assert.equal(recordCapacity(joy), 26700000000n);
+});
+
+test("malformed saved receipts never reach the mint record table", (t) => {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    t.after(() => {
+        if (previous) Object.defineProperty(globalThis, "localStorage", previous);
+        else Reflect.deleteProperty(globalThis, "localStorage");
+    });
+    const { plan } = submissionFixture();
+    const receipt = {
+        schema: "seedsong-mint/1",
+        clusterId: CLUSTER_ID,
+        status: "committed",
+        txHash: plan.txHash,
+        signedTransaction: ccc.hexFrom(plan.tx.toBytes()),
+        records: plan.records,
+    };
+    let saved = JSON.stringify([receipt]);
+    Object.defineProperty(globalThis, "localStorage", {
+        configurable: true,
+        value: { getItem: () => saved },
+    });
+    assert.equal(readMintHistory().length, 1);
+    const legacy = { ...receipt, transport: "light-client", status: "submitted" };
+    saved = JSON.stringify([legacy, { ...legacy, statusTransport: "rpc" }]);
+    assert.deepEqual(
+        readMintHistory().map((item) => item.status),
+        ["queued", "submitted"],
+    );
+    for (const records of [[], [null], [{}]]) {
+        saved = JSON.stringify([{ ...receipt, records }]);
+        assert.throws(() => readMintHistory(), /unreadable/);
+    }
+});
 
 test("batch normalization rejects equivalent DNA and enforces the 50-record bound", () => {
     const dna = "ab".repeat(32);
@@ -169,6 +216,41 @@ test("signing persists the exact signed bytes before broadcasting, and stops on 
         /Storage full/,
     );
     assert.deepEqual(failed.events, ["sign"]);
+});
+
+test("switching wallets during the last input check cancels approval or keeps the saved signature offline", async () => {
+    for (const changeOnCheck of [1, 2]) {
+        const { plan, events } = submissionFixture();
+        const client = plan.client as LightClientCkb;
+        const lookup = client.getCellLiveOnChain;
+        let checks = 0;
+        client.getCellLiveOnChain = async (point) => {
+            checks++;
+            return lookup(point);
+        };
+        const result = signAndSubmitMint(plan, {
+            persist: () => {},
+            isCurrent: () => checks < changeOnCheck,
+        });
+        if (changeOnCheck === 1) {
+            await assert.rejects(result, /wallet|preview/i);
+            assert.deepEqual(events, []);
+        } else {
+            assert.equal((await result).status, "signed");
+            assert.deepEqual(events, ["sign"]);
+        }
+    }
+});
+
+test("changing the account on the same signer during approval prevents broadcast", async () => {
+    const { plan, events } = submissionFixture();
+    plan.signer.getRecommendedAddress = async () =>
+        events.includes("sign") ? "other-address" : plan.recipient;
+    const saved: MintReceipt[] = [];
+    const result = await signAndSubmitMint(plan, { persist: (value) => saved.push(value) });
+    assert.equal(result.status, "signed");
+    assert.equal(saved.at(-1)?.status, "signed");
+    assert.deepEqual(events, ["sign"]);
 });
 
 test("wallet changes to a reviewed raw transaction never reach broadcast", async () => {
@@ -454,6 +536,15 @@ test("RPC submission persists node acceptance and distinguishes pending, rejecte
     assert.equal(receipt.transport, "rpc");
     client.fetchTransactionStatus = async () => ({ transaction: plan.tx, status: "pending" });
     assert.equal((await checkMint(receipt, client)).status, "submitted");
+    let sends = 0;
+    client.sendTransaction = async () => {
+        sends++;
+        return plan.tx.hash();
+    };
+    assert.equal((await resubmitMint(receipt, { persist: () => {} }, client)).status, "submitted");
+    assert.equal(sends, 0);
+    client.fetchTransactionStatus = async () => ({ transaction: plan.tx, status: "unknown" });
+    assert.equal((await checkMint(receipt, client)).status, "unknown");
     client.fetchTransactionStatus = async () => ({
         transaction: plan.tx,
         status: "rejected",

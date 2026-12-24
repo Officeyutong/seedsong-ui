@@ -28,8 +28,8 @@ async function initialize(
     if ("documents" in source) bundle = source;
     else if ("archive" in source) {
         progress("Unpacking and checking decoder files…");
-        bundle = await unpackDecoder(source.archive);
-        bundle.reference = { ...bundle.reference, ...source.reference };
+        bundle = await unpackDecoder(source.archive, source.expected);
+        bundle.reference = { ...source.reference, ...bundle.reference };
     } else if (source.source === "chain")
         throw new Error("Load the archive through the selected connection first.");
     else {

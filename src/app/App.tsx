@@ -17,7 +17,7 @@ import { setPatterns } from "./common/patterns";
 import DecoderPanel from "./decoder/DecoderPanel";
 import { DecoderEngine, closeSession, session } from "./decoder/engine";
 import type { DecoderSession } from "./decoder/engine";
-import { normalizeSettings, readSettings } from "./decoder/types";
+import { DEFAULT_SETTINGS, normalizeSettings, readSettings } from "./decoder/types";
 import type { DecoderSettings } from "./decoder/types";
 import BusyButton from "./common/BusyButton";
 import Header from "./views/Header";
@@ -48,13 +48,13 @@ export default function App() {
     const [loading, setLoading] = useState(true);
     const [progress, setProgress] = useState("Loading decoder…");
     const [loadError, setLoadError] = useState("");
-    const requestedSource = useRef(initial);
+    const [requestedSource, setRequestedSource] = useState(initial);
     const active = useRef<DecoderSession | null>(null);
     const pending = useRef<DecoderEngine | null>(null);
     const sequence = useRef(0);
     const theme = useMemo(() => makeTheme(dark ? "dark" : "light"), [dark]);
-    const load = useCallback(async (input: DecoderSettings) => {
-        requestedSource.current = input;
+    const load = useCallback(async (input: DecoderSettings, startup = false) => {
+        setRequestedSource(input);
         const id = ++sequence.current;
         pending.current?.dispose();
         setLoading(true);
@@ -63,14 +63,32 @@ export default function App() {
         let engine: DecoderEngine | null = null;
         try {
             const settings = normalizeSettings(input);
-            engine = new DecoderEngine(settings, (message) => {
+            const report = (message: string) => {
                 if (sequence.current === id) {
                     setProgress(message);
                     logInfo("Decoder", message);
                 }
-            });
+            };
+            engine = new DecoderEngine(settings, report);
             pending.current = engine;
-            const info = await engine.initialize();
+            let info;
+            try {
+                info = await engine.initialize();
+            } catch (error) {
+                if (
+                    !startup ||
+                    settings.source !== "chain" ||
+                    sequence.current !== id ||
+                    isAbortError(error)
+                )
+                    throw error;
+                engine.dispose();
+                logError("Decoder", errorMessage(error));
+                setLoadError(errorMessage(error));
+                engine = new DecoderEngine(DEFAULT_SETTINGS, report);
+                pending.current = engine;
+                info = await engine.initialize();
+            }
             if (sequence.current !== id) {
                 engine.dispose();
                 return;
@@ -81,8 +99,9 @@ export default function App() {
             active.current = next;
             pending.current = null;
             setDecoder(next);
-            logInfo("Decoder", `Decoder initialized successfully (${settings.source}).`);
+            logInfo("Decoder", `Decoder initialized successfully (${info.package.source}).`);
             if (previous) closeSession(previous);
+            if (startup) return;
             try {
                 localStorage.setItem("seedsong.decoder", JSON.stringify(settings));
             } catch {
@@ -121,7 +140,7 @@ export default function App() {
     useEffect(() => {
         let mounted = true;
         void Promise.resolve().then(() => {
-            if (mounted) return load(initial);
+            if (mounted) return load(initial, true);
         });
         return () => {
             mounted = false;
@@ -129,6 +148,24 @@ export default function App() {
         };
     }, [initial, load, disposeResources]);
 
+    const loadingStatus = (
+        <Container maxWidth="sm" sx={{ py: 8, textAlign: "center" }}>
+            {loadError && <ErrorNotice error={loadError} context="Could not load the decoder" />}
+            <BusyButton
+                sx={{ mt: 2 }}
+                busy={loading}
+                busyLabel={progress || "Loading decoder…"}
+                onClick={() => void load(requestedSource)}
+            >
+                Retry loading decoder
+            </BusyButton>
+            {requestedSource.source === "chain" && (
+                <Button sx={{ mt: 2 }} onClick={() => void load(DEFAULT_SETTINGS)}>
+                    Use bundled decoder
+                </Button>
+            )}
+        </Container>
+    );
     return (
         <ThemeProvider theme={theme}>
             <CssBaseline />
@@ -214,6 +251,17 @@ export default function App() {
                     aria-labelledby="tab-create"
                     hidden={tab !== 0}
                 >
+                    {loadError && decoder?.info.package.source === "bundled" && (
+                        <Container maxWidth="xl" sx={{ pt: 2 }}>
+                            <Alert
+                                severity="warning"
+                                action={<Button onClick={() => setTab(4)}>Settings</Button>}
+                            >
+                                The selected decoder could not load. Create is using the bundled
+                                decoder.
+                            </Alert>
+                        </Container>
+                    )}
                     {decoder !== null ? (
                         <CreateView
                             decoder={decoder}
@@ -227,55 +275,16 @@ export default function App() {
                             }}
                         />
                     ) : (
-                        <Container maxWidth="sm" sx={{ py: 8, textAlign: "center" }}>
-                            {loadError && (
-                                <Box sx={{ mb: 2 }}>
-                                    <ErrorNotice
-                                        error={loadError}
-                                        context="Could not load the decoder"
-                                    />
-                                </Box>
-                            )}
-                            <BusyButton
-                                variant="outlined"
-                                busy={loading}
-                                busyLabel={progress || "Loading decoder…"}
-                                onClick={() => void load(initial)}
-                            >
-                                Retry loading decoder
-                            </BusyButton>
-                        </Container>
+                        loadingStatus
                     )}
                 </Box>
                 <Box role="tabpanel" id="panel-help" aria-labelledby="tab-help" hidden={tab !== 1}>
-                    {tab === 1 && decoder && <HelpView decoder={decoder} />}
+                    {tab === 1 && (decoder ? <HelpView decoder={decoder} /> : loadingStatus)}
                 </Box>
                 {tab === 6 && (
                     <Box role="tabpanel" id="panel-lineage" aria-labelledby="tab-lineage">
                         <LineageView />
                     </Box>
-                )}
-                {tab === 5 && !decoder && (
-                    <Container maxWidth="xl" sx={{ pt: 3 }}>
-                        <Alert
-                            severity={loadError ? "error" : "info"}
-                            role="status"
-                            action={
-                                loading ? undefined : (
-                                    <Button onClick={() => void load(requestedSource.current)}>
-                                        Retry
-                                    </Button>
-                                )
-                            }
-                        >
-                            {loading
-                                ? progress
-                                : loadError || "Load a music decoder to generate an ensemble."}
-                            <Button size="small" onClick={() => setTab(4)}>
-                                Decoder settings
-                            </Button>
-                        </Alert>
-                    </Container>
                 )}
                 {tab === 7 && (
                     <Box role="tabpanel" id="panel-listening" aria-labelledby="tab-listening">

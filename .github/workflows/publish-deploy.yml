@@ -31,7 +31,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            build-essential pkg-config libssl-dev curl ca-certificates
+            build-essential pkg-config libssl-dev curl ca-certificates xvfb xauth
 
       - name: Install Node.js
         uses: actions/setup-node@v7
@@ -52,6 +52,9 @@ jobs:
       - name: Build seedsong-js and install UI dependencies
         run: npm run setup
 
+      - name: Check decoder compatibility and application regressions
+        run: npm test
+
       - name: Build UI
         run: |
           npm run build
@@ -60,6 +63,13 @@ jobs:
           cmp dist/index.html dist/p2p/index.html
           test -s dist/_headers
           cmp public/_headers dist/_headers
+
+      - name: Test the production build in Chromium before publishing
+        env:
+          SEEDSONG_PREVIEW: "1"
+        run: |
+          npx playwright install --with-deps chromium
+          xvfb-run -a npm run test:browser
 
       - name: Publish build output to deploy
         uses: peaceiris/actions-gh-pages@v4

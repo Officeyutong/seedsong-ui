@@ -19,7 +19,8 @@ import {
 } from "@mui/material";
 import { Radio } from "@mui/material";
 import { DownloadRounded, ContentCopyRounded, OpenInNewRounded } from "@mui/icons-material";
-import type { DecoderSession } from "../decoder/engine";
+import { closeSession, type DecoderSession } from "../decoder/engine";
+import { listeningDecoder } from "./decoder";
 import type { CoverResult } from "../decoder/types";
 import type { RenderedWav } from "seedsong-js";
 import { useObjectUrl } from "../hooks/useObjectUrl";
@@ -27,6 +28,8 @@ import BusyButton from "../common/BusyButton";
 import { download, nextPaint } from "../common/download";
 import { errorMessage } from "../common/errors";
 import {
+    newSession,
+    validateCollection,
     readSession,
     storageKey,
     responseMarkdown,
@@ -75,8 +78,8 @@ export default function ListeningView({ decoder }: { decoder: DecoderSession | n
                         "Could not load the listening collection (HTTP " + r.status + ").",
                     );
                 const data = (await r.json()) as Collection;
-                if (data.schema !== "seedsong-listening/1" || data.tracks.length !== 100)
-                    throw new Error("Unsupported listening collection.");
+                validateCollection(data);
+                abort.signal.throwIfAborted();
                 setCollection(data);
                 setError("");
             })
@@ -127,43 +130,41 @@ function SessionView({
                 error: "",
             };
         } catch (e) {
-            return { session: null, error: errorMessage(e) };
+            return {
+                session: newSession(collection),
+                error:
+                    "Saved ratings could not be read. This session is temporary. Export it before closing. " +
+                    errorMessage(e),
+            };
         }
     });
     const [session, setSession] = useState(initial.session);
     const [storageError, setStorageError] = useState(initial.error);
     useEffect(() => {
-        if (!initial.session) return;
-        try {
-            if (localStorage.getItem(storageKey(collection)) === null)
-                localStorage.setItem(storageKey(collection), JSON.stringify(initial.session));
-        } catch (e) {
-            setStorageError(
-                "This browser could not save the session. Export your ratings before closing. " +
-                    errorMessage(e),
-            );
-        }
-    }, [initial, collection]);
-
-    function update(next: Session) {
-        setSession(next);
-        try {
-            localStorage.setItem(storageKey(collection), JSON.stringify(next));
-            setStorageError("");
-        } catch (e) {
-            setStorageError(
-                "Ratings remain in this tab, but could not be saved. Export before closing. " +
-                    errorMessage(e),
-            );
-        }
-    }
-    if (!session) return <Alert severity="error">{storageError}</Alert>;
+        // Never replace a corrupted or inaccessible session with a blank one.
+        if (initial.error) return;
+        let active = true;
+        void Promise.resolve().then(() => {
+            if (!active) return;
+            try {
+                localStorage.setItem(storageKey(collection), JSON.stringify(session));
+                setStorageError("");
+            } catch (e) {
+                setStorageError(
+                    "Ratings remain in this tab. Export before closing. " + errorMessage(e),
+                );
+            }
+        });
+        return () => {
+            active = false;
+        };
+    }, [initial, collection, session]);
     return (
         <Ratings
             collection={collection}
             decoder={decoder}
             state={session}
-            update={update}
+            update={setSession}
             storageError={storageError}
         />
     );
@@ -189,27 +190,31 @@ function Ratings({
     const [coverError, setCoverError] = useState("");
     const [coverBusy, setCoverBusy] = useState(false);
     const [retry, setRetry] = useState(0);
-    const [compatibility, setCompatibility] = useState<{ id: string; error: string } | null>(null);
+    const [compatibility, setCompatibility] = useState<{
+        source: DecoderSession | null;
+        decoder: DecoderSession | null;
+        error: string;
+    } | null>(null);
     const [verifyRetry, setVerifyRetry] = useState(0);
-    const usable =
-        decoder && compatibility?.id === decoder.id && !compatibility.error ? decoder : null;
-    const verifying = decoder && compatibility?.id !== decoder.id;
+    const [progress, setProgress] = useState("Checking the listening collection…");
+    const verifying = compatibility?.source !== decoder;
+    const usable = verifying ? null : compatibility.decoder;
     useEffect(() => {
-        if (!decoder) return;
-        const worker = decoder.engine.fork();
-        let active = true;
-        void worker
-            .verifyListening(collection.tracks)
-            .then(() => {
-                if (active) setCompatibility({ id: decoder.id, error: "" });
+        const abort = new AbortController();
+        let verified: DecoderSession | undefined;
+        void listeningDecoder(collection, decoder, abort.signal, setProgress)
+            .then((value) => {
+                if (abort.signal.aborted) return closeSession(value);
+                verified = value;
+                setCompatibility({ source: decoder, decoder: value, error: "" });
             })
             .catch((e) => {
-                if (active) setCompatibility({ id: decoder.id, error: errorMessage(e) });
-            })
-            .finally(() => worker.dispose());
+                if (!abort.signal.aborted)
+                    setCompatibility({ source: decoder, decoder: null, error: errorMessage(e) });
+            });
         return () => {
-            active = false;
-            worker.dispose();
+            abort.abort();
+            if (verified) closeSession(verified);
         };
     }, [decoder, collection, verifyRetry]);
 
@@ -287,26 +292,22 @@ function Ratings({
     return (
         <>
             {storageError && <Alert severity="warning">{storageError}</Alert>}
-            {!decoder && (
-                <Alert severity="info">
-                    Load a decoder in Settings to generate covers and music.
-                </Alert>
-            )}
             {verifying && (
                 <Stack spacing={1}>
                     <LinearProgress />
                     <Typography role="status" variant="body2">
-                        Checking the loaded decoder against the 100 published tracks…
+                        {progress}
                     </Typography>
                 </Stack>
             )}
-            {decoder && compatibility?.id === decoder.id && compatibility.error && (
+            {!verifying && compatibility?.error && (
                 <Alert
                     severity="error"
                     action={
                         <Button
                             onClick={() => {
                                 setCompatibility(null);
+                                setProgress("Checking the listening collection…");
                                 setVerifyRetry((n) => n + 1);
                             }}
                         >
@@ -317,8 +318,8 @@ function Ratings({
                     {compatibility.error}
                 </Alert>
             )}
-            {coverBusy && <LinearProgress aria-label="Generating covers" />}
-            {coverError && (
+            {usable && coverBusy && <LinearProgress aria-label="Generating covers" />}
+            {usable && coverError && (
                 <Alert
                     severity="error"
                     action={
@@ -348,7 +349,10 @@ function Ratings({
                     </Stack>
                     <Stack direction={{ xs: "column", sm: "row" }} spacing={3}>
                         <Box sx={{ width: { xs: 144, sm: 200 }, flexShrink: 0 }}>
-                            <Cover cover={covers[track.id]} label={"Cover of track " + track.id} />
+                            <Cover
+                                cover={usable ? covers[track.id] : undefined}
+                                label={"Cover of track " + track.id}
+                            />
                         </Box>
                         <Stack spacing={2} sx={{ flex: 1, minWidth: 0 }}>
                             <TrackPlayer
@@ -501,7 +505,10 @@ function Ratings({
                                 aria-label={"Select track " + t.id}
                                 aria-pressed={t.id === selected}
                             >
-                                <Cover cover={covers[t.id]} label={"Track " + t.id + " cover"} />
+                                <Cover
+                                    cover={usable ? covers[t.id] : undefined}
+                                    label={"Track " + t.id + " cover"}
+                                />
                                 <Box sx={{ p: 1.5 }}>
                                     <Typography variant="subtitle2">Track {t.id}</Typography>
                                     <Typography variant="caption" color="text.secondary">

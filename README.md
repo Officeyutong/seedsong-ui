@@ -114,7 +114,7 @@ extension wallet because its cross-origin isolation disconnects wallet popups.
 
 [Build and publish to deploy](.github/workflows/publish-deploy.yml) runs on every push to `main`. It can also be started manually from the Actions tab when `main` is selected.
 
-The workflow checks out the pinned submodules, installs Linux build dependencies, Node.js 24, stable Rust, the `wasm32-unknown-unknown` target, and wasm-pack. It then runs `npm run setup` to build `seedsong-js` from source and install UI dependencies before running `npm run build`. No prebuilt local WASM files or npm lockfiles are required.
+The workflow checks out the pinned submodules, installs Linux build dependencies, Node.js 24, stable Rust, the `wasm32-unknown-unknown` target, and wasm-pack. It runs `npm run setup` to build `seedsong-js` from source and install UI dependencies. It runs the unit tests, builds the site and checks the production preview in Chromium at desktop and mobile sizes before publishing. No prebuilt local WASM files or npm lockfiles are required.
 
 After a successful build, the workflow publishes the contents of `dist/` at the root of `deploy`, including the Worker and specification assets. `deploy` is reserved for build output: files absent from the new build are removed, and existing publication history is preserved. The branch is created on the first publication if it does not already exist. Failed builds do not publish, and newer runs cancel older runs.
 
@@ -246,7 +246,7 @@ manifest are checked. Required files remain `bundle.json`, `decoder.wasm`,
 `loader.js`, `decoder.json`, `pattern.md`, `spec.md`, and `spec-v1.md`.
 
 Success switches the engine, patterns and documents together. Cancellation or a
-failed replacement retains the active source. Cancelling music terminates only
+failed replacement retains the active source. If the saved Cell is unavailable at startup, Create uses the bundled decoder for this session and keeps the saved preference. Cancelling music terminates only
 the music Worker; restarting uses the checked package without fetching again.
 Cancelling a query stops that caller's wait while shared synchronization can
 continue. Exports record the active transport, OutPoint, genesis and hashes.
@@ -270,7 +270,7 @@ The RPC defaults to the public testnet endpoint and the archive defaults to the 
 
 ## Mint records from the browser
 
-Open **Mint**, or choose **Mint this DNA** in Create. Connect a wallet through CCC, choose **Current DNA** or **Batch mint**, then **Prepare records**. Batch mode generates 1–50 unique random DNA values through the active Seedsong Worker; you can edit the list or paste one DNA per line. Preparation does not sign or broadcast. Review the recipient, Spore IDs, occupied record capacity and estimated fee before **Sign and mint**. The complete batch is atomic and needs one transaction approval. Buttons show progress during asynchronous operations.
+Choose **Mint this DNA** in Create. Connect a wallet through CCC, choose **Current DNA** or **Batch mint**, then **Prepare 1 record** or the corresponding batch button. Batch mode generates 1–50 unique random DNA values through the active Seedsong Worker; you can edit the list or paste one DNA per line. Preparation does not sign or broadcast. Review the recipient, Spore IDs, occupied record capacity and estimated fee before **Sign and mint**. The displayed capacity reflects the recipient lock. A standard secp256k1 lock occupies 265 CKB per record, and a JoyID lock with 22 bytes of arguments occupies 267 CKB. The complete batch is atomic and needs one transaction approval. Buttons show progress during asynchronous operations.
 
 Minting currently targets this deployed testnet Cluster:
 
@@ -287,7 +287,9 @@ dependencies and broadcast. Fast mode skips local history synchronization.
 P2P mode waits for wallet history; it can take several minutes on first use.
 Choose the mode and RPC endpoint in **Settings → Connection**. Keys stay in the wallet.
 
-Each record is a Spore V2 with `content_type = "dob/1"`, the collection's Cluster ID and UTF-8 JSON content `{"dna":"<64 lowercase hex characters>"}`. The Cluster supplies the DOB patterns and music v2 decoder release; audio files and WASM are not duplicated in each record. Playback overrides, reverb and legacy v1 settings are not part of mint content. The active decoder's WASM hash must match the Cluster release, and chain sources must also match its archive hash. Load the deployed ZIP if the bundled build differs.
+Each record is a Spore V2 with `content_type = "dob/1"`, the collection's Cluster ID and UTF-8 JSON content `{"dna":"<64 lowercase hex characters>"}`. The Cluster supplies the DOB patterns and music v2 decoder release. Audio files, WASM and playback overrides are excluded from the record.
+
+**Prepare** automatically matches the collection's decoder for both single and batch mints. It reuses a matching decoder. If the decoder is missing or differs, Seedsong fetches the published ZIP using the wallet's testnet connection. It checks the Cluster metadata against the [deployment receipt](tools/seedsong-deploy/cluster-receipt.json), verifies the archive and WASM hashes before running the downloaded code, then continues to the transaction preview. If the download fails, select **Prepare** again with the same DNA. No changes in Settings are needed.
 
 The browser saves the full signed transaction before sending it. **Mint receipts** lists transaction hashes, DNA, Spore IDs and statuses. Use **Check transaction status** to refresh confirmation and Explorer links after broadcast. If P2P submission times out, use **Resubmit signed transaction**: it checks the original hash and only resends the saved bytes. It never generates a replacement batch. Export receipts for backup; clearing browser storage removes local recovery data. Storage failure prevents the initial broadcast. Preparation/generation can be cancelled; reject a pending signature in your wallet.
 
@@ -382,27 +384,24 @@ website build, tests or setup script.
 
 ### Wallet record gallery
 
-Open **Gallery** and connect a testnet wallet. Mint and Gallery share the same wallet
-connection. The gallery subscribes to every distinct lock returned by the wallet,
-waits for synchronization, and pages through live Cells using the shared light
-client. It checks each output's owner lock, Spore V2 type, Cluster ID, DOB/1 content
-and 32-byte DNA. Other collections are excluded; malformed Spore data is skipped
-with a warning. Local mint receipts and pending outputs are not the asset source.
+Open **Collection → Records** and connect a testnet wallet. Mint and Collection
+share the wallet and selected connection. Fast mode reads live Cells from the node.
+P2P mode synchronizes the wallet scripts first. Seedsong checks the owner lock,
+Spore V2 type, Cluster ID, DOB/1 content and 32-byte DNA. It skips malformed
+Spore data and excludes other collections.
 
-Cards are paginated in groups of 12. Select a card for its full Spore ID, DNA,
-owner, output reference and traits. The selected decoder must match the Cluster's
-music release; otherwise load the deployed ZIP in Settings. Covers and music v2
-are generated in a separate Worker from Create. Select **Generate music**, then
-Play in the audio controls, or **Download WAV**. Rendering can be cancelled.
+Records and Ensemble verify the Cluster release before generating covers or
+music, even if you have never prepared a mint. If needed, Seedsong automatically
+loads the verified ZIP and reuses it across Mint, Records and Ensemble for the
+page session. If loading fails, choose **Retry loading decoder**. The selection
+in Settings remains unchanged.
 
-Loaders show wallet scanning, cover decoding, and music generation. **View logs**
-opens global diagnostics. Refresh after a mint confirms or a transfer completes;
-the gallery is a snapshot, not a live subscription to wallet ownership changes.
-Switching wallet invalidates the previous collection. Leaving Gallery stops its
-playback, discards generated audio and cancels its own Worker, while shared
-light-client synchronization may continue. Reopening Gallery reloads chain data.
-If older records are missing, lower the scan start height in Settings and reconnect.
-Only addresses exposed by the connected wallet are included.
+Cards are paginated in groups of 12. Select a card to see its Spore ID, DNA,
+owner, output reference and traits. Select **Generate music** to play or
+download the WAV. Leaving Records cancels its Worker and stops playback.
+Use **Refresh records** after a mint confirms or a transfer completes. Only
+addresses exposed by your connected wallet are included. In P2P mode, older
+records may require an earlier scan start height.
 
 `test/gallery.test.ts` covers ownership/Cluster filtering, malformed DNA,
 pagination, deduplication and cancellation without signing or broadcasting.
@@ -561,8 +560,11 @@ and optional wallet-owned players, then render or export the mix locally.
 ### Community listening
 
 Open the **Listening room** tab for 100 fixed random tracks. Covers and WAV
-audio are generated locally in browser Workers with the pinned music decoder.
-Ratings, comments and optional questions are saved in this browser. Export
+audio are generated locally in browser Workers. Seedsong checks all 100 music
+event and SVG hashes, so compatible local builds can play offline. If these
+checks fail, it tries the bundled build and then the verified collection ZIP.
+The replacement must also pass all 100 checks.
+Ratings, comments and optional questions are saved in this browser. If saved data is unreadable, a temporary session preserves the original data. Export your new ratings before leaving the tab. Export
 Markdown or copy a forum reply and paste it into the proposal thread.
 
 [Collection metadata and reproduction](reports/m4/listening-collection.md)

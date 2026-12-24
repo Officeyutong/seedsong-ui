@@ -1,7 +1,7 @@
 import type { RenderOptions, RenderedWav } from "seedsong-js";
 import type { MusicCommand, MusicResponse, MusicValue } from "../workers/types";
 import type { CoverResult, DecoderInfo, DecoderPackage, DecoderSettings } from "./types";
-import { fetchDecoderArchive } from "./chain";
+import { fetchDecoderArchive, type PinnedDecoder } from "./chain";
 import { abortable } from "../chain/runtime";
 type Pending = {
     resolve: (value: MusicValue) => void;
@@ -20,13 +20,19 @@ export class DecoderEngine {
     private fetchAbort: AbortController | null = null;
     readonly settings: DecoderSettings;
     private progress: (message: string) => void;
-    constructor(settings: DecoderSettings, progress: (message: string) => void = () => {}) {
+    private readonly release?: PinnedDecoder;
+    constructor(
+        settings: DecoderSettings,
+        progress: (message: string) => void = () => {},
+        release?: PinnedDecoder,
+    ) {
         this.settings = settings;
         this.progress = progress;
+        this.release = release;
     }
     /** Independent Worker sharing only the already verified decoder package. */
     fork(): DecoderEngine {
-        const engine = new DecoderEngine(this.settings);
+        const engine = new DecoderEngine(this.settings, undefined, this.release);
         engine.cached = this.cached;
         return engine;
     }
@@ -95,7 +101,7 @@ export class DecoderEngine {
             const input =
                 !("documents" in source) && source.source === "chain"
                     ? await abortable(
-                          fetchDecoderArchive(source, this.progress, abort.signal),
+                          fetchDecoderArchive(source, this.progress, abort.signal, this.release),
                           abort.signal,
                       )
                     : source;

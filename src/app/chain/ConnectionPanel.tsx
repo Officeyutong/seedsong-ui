@@ -7,7 +7,7 @@ export default function ConnectionPanel({ busy }: { busy: boolean }) {
     const [error, setError] = useState("");
     function apply() {
         try {
-            localStorage.setItem("seedsong.rpc", validateRpcUrl(url));
+            if (mode === "rpc") localStorage.setItem("seedsong.rpc", validateRpcUrl(url));
             location.assign(mode === "rpc" ? "/" : "/p2p/");
         } catch (e) {
             setError(e instanceof Error ? e.message : String(e));

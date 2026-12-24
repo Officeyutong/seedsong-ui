@@ -34,7 +34,23 @@ export function friendlyError(
     let message = "Seedsong could not complete this request.";
     let action =
         "Try again. If the issue continues, share the technical details below when reporting it.";
-    if (/parse network setting|missing field|invalid.*toml|unknown field/.test(text)) {
+    if (text.startsWith("collection decoder loading failed")) {
+        title = "Could not load the collection’s music decoder";
+        const preparing = context.startsWith("Mint");
+        message = preparing
+            ? "Your DNA is unchanged. Nothing was signed or sent."
+            : "The music and covers could not be loaded. Your records are unchanged.";
+        action = text.includes("https or localhost")
+            ? "Open Seedsong over HTTPS or localhost and retry."
+            : preparing
+              ? "Check your connection and select Prepare again to retry automatically."
+              : "Check your connection and retry loading the decoder.";
+    } else if (text.startsWith("unrecognized collection decoder release")) {
+        title = "Could not verify the collection’s music decoder";
+        message = "The collection details do not match this version of Seedsong.";
+        action =
+            "Refresh Seedsong and retry. If this continues, report the technical details below.";
+    } else if (/parse network setting|missing field|invalid.*toml|unknown field/.test(text)) {
         title = "Light client configuration needs an update";
         message = "The network settings could not be loaded by this light-client version.";
         action =
@@ -59,13 +75,18 @@ export function friendlyError(
         !/did not respond|timed out|timeout/.test(text)
     ) {
         title = "Browser storage is unavailable";
-        message = "Seedsong could not access the storage needed by the light client.";
+        message = "Seedsong could not access this browser’s local storage.";
         action =
             "Allow this site's storage, check available disk space, then reload. Do not clear saved mint receipts without exporting them first.";
     } else if (/atomics|web locks|webassembly|wasm.*support/.test(text)) {
         title = "Your browser needs an update";
         message = "A browser feature required by the light client is unavailable.";
         action = "Use a current browser on HTTPS or localhost, then try again.";
+    } else if (/insufficient ckb|not enough capacity|fund the wallet|funding cell/.test(text)) {
+        title = "Not enough available CKB";
+        message = "The wallet does not have enough available funding Cells for this mint.";
+        action =
+            "Fund the wallet or reduce the batch size. Wait for confirmation before preparing again.";
     } else if (/synchroniz|proof.*not available|proof.*unavailable|not yet verified/.test(text)) {
         title = "Chain data is still synchronizing";
         message = "The light client has not verified all the data needed for this request yet.";
@@ -80,11 +101,6 @@ export function friendlyError(
         message = "The connection or a background task did not respond in time.";
         action =
             "Check your internet connection and Settings → Connection, then retry. In P2P mode, check peers and reconnect; saved scan progress is retained.";
-    } else if (/insufficient ckb|not enough capacity|fund the wallet|funding cell/.test(text)) {
-        title = "Not enough available CKB";
-        message = "The wallet does not have enough available funding Cells for this mint.";
-        action =
-            "Fund the wallet or reduce the batch size. Wait for confirmation and synchronization before preparing again.";
     } else if (/authorization cells.*busy|another mint used/.test(text)) {
         title = "Another mint is using this authorization Cell";
         message = "A shared mint authorization Cell is temporarily unavailable.";

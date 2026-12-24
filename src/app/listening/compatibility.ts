@@ -25,7 +25,7 @@ export async function verifyListeningTracks(
             throw new Error(
                 "The loaded decoder produces different music or artwork for track " +
                     track.id +
-                    ". Select the published collection decoder in Settings.",
+                    ". Retry to verify the collection again.",
             );
     }
 }

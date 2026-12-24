@@ -64,7 +64,7 @@ fees depend on their lock scripts and witnesses.
    **Fast · Public RPC**. Keep the default node, or apply a compatible endpoint.
 2. In Create, randomize DNA and optionally generate music. Select **Mint this DNA**.
 3. Connect JoyID Passkey on testnet. Complete login in the popup. Use a wallet
-   funded with more than 265 CKB plus transaction fees for a single record.
+   funded with enough testnet CKB for the displayed record capacity and fee. A JoyID lock with 22 bytes of arguments occupies 267 CKB per record.
 4. Select **Prepare 1 record**. Record time until the review appears. Fast mode
    should not show light-client history synchronization.
 5. Check the recipient, record capacity and fee. Approve signing in JoyID.

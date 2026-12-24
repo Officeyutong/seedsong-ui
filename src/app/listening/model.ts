@@ -14,6 +14,36 @@ export interface Collection {
     wasmSha256: string;
     tracks: Track[];
 }
+export function validateCollection(data: Collection) {
+    const digest = (v: unknown) => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
+    if (
+        data?.schema !== "seedsong-listening/1" ||
+        data.id !== "m4-100" ||
+        data.musicVersion !== 2 ||
+        !digest(data.wasmSha256) ||
+        !Array.isArray(data.tracks) ||
+        data.tracks.length !== 100 ||
+        data.tracks.some(
+            (t) =>
+                !t ||
+                typeof t.id !== "string" ||
+                !/^\d{3}$/.test(t.id) ||
+                !digest(t.dna) ||
+                !digest(t.sng1Sha256) ||
+                !digest(t.coverSha256) ||
+                t.options?.dna !== t.dna ||
+                t.options.musicVersion !== data.musicVersion ||
+                !Array.isArray(t.traits) ||
+                !Number.isFinite(t.durationSeconds) ||
+                t.durationSeconds <= 0,
+        ) ||
+        new Set(data.tracks.map((t) => t.id)).size !== data.tracks.length ||
+        new Set(data.tracks.map((t) => t.dna)).size !== data.tracks.length
+    )
+        throw new Error(
+            "The listening collection is incomplete or inconsistent. Retry loading the page.",
+        );
+}
 export interface Review {
     rating?: number;
     finished?: boolean;
@@ -49,7 +79,11 @@ export function newSession(collection: Collection): Session {
     return {
         schema: "seedsong-listening-response/1",
         collectionId: collection.id,
-        listener: crypto.randomUUID(),
+        listener:
+            crypto.randomUUID?.() ??
+            Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+                b.toString(16).padStart(2, "0"),
+            ).join(""),
         createdAt: new Date().toISOString(),
         order,
         reviews: {},
@@ -68,7 +102,8 @@ export function readSession(collection: Collection, text: string | null): Sessio
     if (text === null) return newSession(collection);
     const s = JSON.parse(text) as Session;
     const ids = new Set(collection.tracks.map((t) => t.id));
-    const choice = (value: unknown) => ["", "yes", "no", "unsure"].includes(String(value));
+    const choice = (value: unknown) =>
+        typeof value === "string" && ["", "yes", "no", "unsure"].includes(value);
     if (
         !s ||
         s.schema !== "seedsong-listening-response/1" ||
@@ -81,6 +116,7 @@ export function readSession(collection: Collection, text: string | null): Sessio
         s.order.some((id) => !ids.has(id)) ||
         !s.reviews ||
         typeof s.reviews !== "object" ||
+        Array.isArray(s.reviews) ||
         !choice(s.wouldMint) ||
         !choice(s.remixInterest) ||
         !choice(s.ensembleInterest) ||
@@ -93,6 +129,8 @@ export function readSession(collection: Collection, text: string | null): Sessio
             ([id, r]) =>
                 !ids.has(id) ||
                 !r ||
+                typeof r !== "object" ||
+                Array.isArray(r) ||
                 (r.rating !== undefined &&
                     (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 5)) ||
                 (r.finished !== undefined && typeof r.finished !== "boolean") ||

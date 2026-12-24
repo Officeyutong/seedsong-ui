@@ -50,7 +50,7 @@ export default function DecoderPanel({
         }
     };
     return (
-        <Accordion defaultExpanded={!active} variant="outlined" sx={{ my: 3 }}>
+        <Accordion defaultExpanded variant="outlined" sx={{ my: 3 }}>
             <AccordionSummary expandIcon={<ExpandMoreRounded />}>
                 <Stack
                     direction="row"

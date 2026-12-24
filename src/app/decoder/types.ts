@@ -1,3 +1,4 @@
+import { archive } from "../../../tools/seedsong-deploy/cluster-receipt.json";
 import type { Dob0Pattern, Dob1Pattern, Traits } from "../common/types";
 export interface DecoderSettings {
     source: "bundled" | "chain";
@@ -6,8 +7,8 @@ export interface DecoderSettings {
 }
 export const DEFAULT_SETTINGS: DecoderSettings = {
     source: "bundled",
-    txHash: "0x4d54a43844847bd053b8cedf6bf70deb5cdb5904a43378f6db7c4426887a22ba",
-    index: 0,
+    txHash: archive.outPoint.tx_hash,
+    index: Number(archive.outPoint.index),
 };
 export interface DecoderDocuments {
     pattern: string;
@@ -31,10 +32,15 @@ export interface DecoderPackage {
     wasm?: Uint8Array<ArrayBuffer>;
     loader?: string;
 }
+export interface DecoderHashes {
+    dataHash: string;
+    wasmSha256: string;
+}
 export interface DecoderArchive {
     source: "chain";
     archive: Uint8Array<ArrayBuffer>;
     reference: DecoderReference;
+    expected?: DecoderHashes;
 }
 export interface DecoderInfo {
     package: DecoderPackage;

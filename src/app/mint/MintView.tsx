@@ -42,6 +42,7 @@ import {
     normalizeDnas,
     prepareMint,
     readMintHistory,
+    recordCapacity,
     resubmitMint,
     saveMintReceipt,
     signAndSubmitMint,
@@ -60,6 +61,8 @@ interface Props {
     dna: string;
     onDnaChange: (dna: string) => void;
     decoder: DecoderSession | null;
+    release: DecoderSession | null;
+    onDecoderReady: (decoder: DecoderSession) => void;
     sourceBusy: boolean;
     onBusy: (busy: boolean) => void;
 }
@@ -111,7 +114,15 @@ function Records({ records }: { records: { dna: string; sporeId: string }[] }) {
         </TableContainer>
     );
 }
-function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
+function MintStudio({
+    dna,
+    onDnaChange,
+    decoder,
+    release,
+    onDecoderReady,
+    sourceBusy,
+    onBusy,
+}: Props) {
     const { open, close, disconnect, client, signerInfo, wallet, isOpen } = ccc.useCcc();
     const signer = signerInfo?.signer;
     useEffect(() => {
@@ -163,7 +174,11 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
             return { entries: [] as MintReceipt[], error: (error as Error).message };
         }
     });
-    const [account, setAccount] = useState<{ signer: ccc.Signer; address: string } | null>(null);
+    const [account, setAccount] = useState<{
+        signer: ccc.Signer;
+        address: string;
+        capacity?: bigint;
+    } | null>(null);
     const identity = useRef({ signer, client });
     const inflight = useRef(false);
     const controller = useRef<AbortController | null>(null);
@@ -175,11 +190,23 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
         let active = true;
         if (signer)
             void signer
-                .getRecommendedAddress()
+                .getRecommendedAddressObj()
                 .then((address) => {
-                    if (active) setAccount({ signer, address });
+                    if (active)
+                        setAccount({
+                            signer,
+                            address: address.toString(),
+                            capacity: recordCapacity(address.script),
+                        });
                 })
-                .catch(() => {});
+                .catch(() => {
+                    if (active)
+                        setAccount({
+                            signer,
+                            address:
+                                "Could not read the address. Reconnect your wallet and try again.",
+                        });
+                });
         return () => {
             active = false;
         };
@@ -223,6 +250,7 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
         logInfo("Mint", `Operation started: ${name}.`);
         setProgress("");
         setError("");
+        setCheckNotice(null);
         const abort = new AbortController();
         controller.current = abort;
         try {
@@ -247,6 +275,12 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
         }
     }
     const update = (receipt: MintReceipt) => {
+        setCheckResults((previous) => {
+            if (!previous[receipt.txHash]) return previous;
+            const next = { ...previous };
+            delete next[receipt.txHash];
+            return next;
+        });
         if (receipt.status === "rejected")
             setPreview((previous) => (previous?.plan.txHash === receipt.txHash ? null : previous));
         setJournal((previous) => ({
@@ -328,7 +362,9 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                             </Typography>
                         )}
                         <Typography variant="body2" color="text.secondary">
-                            Testnet · Each record locks 265 CKB, plus a network fee.
+                            {account && account.signer === signer && account.capacity
+                                ? `Testnet · Each record locks ${amount(account.capacity)} CKB. A network fee applies per transaction.`
+                                : "Testnet · Review the locked capacity and network fee before signing."}
                         </Typography>
                         <Box component="details">
                             <Typography
@@ -395,14 +431,17 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                         variant="outlined"
                                         busy={phase === "generate"}
                                         busyLabel={progress || "Generating DNA…"}
-                                        disabled={busy || sourceBusy || !decoder}
+                                        disabled={busy || sourceBusy}
                                         onClick={() =>
                                             void run("generate", async (signal) => {
                                                 const generated = await generateBatchDna(count, {
                                                     signal,
-                                                    randomDna: decoder
-                                                        ? () => decoder.engine.randomDna()
-                                                        : undefined,
+                                                    randomDna:
+                                                        release || decoder
+                                                            ? () =>
+                                                                  (release ??
+                                                                      decoder)!.engine.randomDna()
+                                                            : undefined,
                                                     onProgress: setProgress,
                                                 });
                                                 setBatch(generated.join("\n"));
@@ -458,17 +497,11 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                 variant="contained"
                                 busy={phase === "prepare"}
                                 busyLabel={progress || "Preparing mint…"}
-                                disabled={
-                                    busy ||
-                                    !!validation ||
-                                    !signer ||
-                                    !decoder ||
-                                    sourceBusy ||
-                                    isOpen
-                                }
+                                disabled={busy || !!validation || !signer || sourceBusy || isOpen}
                                 onClick={() =>
                                     void run("prepare", async (signal) => {
-                                        if (!signer || !decoder) return;
+                                        if (!signer) return;
+                                        setPreview(null);
                                         if (signer.client !== client)
                                             throw new Error(
                                                 "Reconnect your wallet to the selected testnet connection before preparing.",
@@ -476,13 +509,15 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                         const result = await prepareMint(
                                             signer,
                                             dnas,
-                                            decoder.info.package.reference,
+                                            (release ?? decoder)?.info.package.reference,
                                             {
                                                 signal,
+                                                onDecoderReady,
                                                 feeRate: BigInt(feeRate),
                                                 onProgress: setProgress,
                                             },
                                         );
+                                        signal.throwIfAborted();
                                         setPreview({ key, plan: result });
                                     })
                                 }
@@ -506,11 +541,6 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                 Export DNA list
                             </BusyButton>
                         </Stack>
-                        {!decoder && (
-                            <Alert severity="info">
-                                Load a decoder source before preparing a mint.
-                            </Alert>
-                        )}
                         {sourceBusy && (
                             <Typography variant="caption">
                                 Wait for the decoder source to finish loading.
@@ -545,8 +575,9 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                 variant="outlined"
                             />
                             <Typography>
-                                {plan.records.length} records · {amount(plan.recordCapacity)} CKB
-                                locked in records · {amount(plan.fee)} CKB fee
+                                {plan.records.length} record{plan.records.length === 1 ? "" : "s"} ·{" "}
+                                {amount(plan.recordCapacity)} CKB locked in records ·{" "}
+                                {amount(plan.fee)} CKB fee
                             </Typography>
                             <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
                                 Recipient: {plan.recipient}
@@ -569,7 +600,7 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                     busy || isOpen || sourceBusy || !!journal.error || recorded
                                 }
                                 onClick={() =>
-                                    void run("sign", async () => {
+                                    void run("sign", async (signal) => {
                                         if (
                                             readMintHistory().some(
                                                 (entry) =>
@@ -583,6 +614,7 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                         await signAndSubmitMint(plan, {
                                             ...submitOptions,
                                             isCurrent: () =>
+                                                !signal.aborted &&
                                                 identity.current.signer === plan.signer &&
                                                 identity.current.client === plan.client,
                                         });
@@ -668,11 +700,14 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                     </Typography>
                                 </Alert>
                             )}
-                            {receipt.message && (
-                                <Alert severity={receipt.status === "rejected" ? "error" : "info"}>
-                                    {receipt.message}
-                                </Alert>
-                            )}
+                            {receipt.message &&
+                                receipt.message !== checkResults[receipt.txHash]?.message && (
+                                    <Alert
+                                        severity={receipt.status === "rejected" ? "error" : "info"}
+                                    >
+                                        {receipt.message}
+                                    </Alert>
+                                )}
                             {["signed", "queued", "submitted", "unknown"].includes(
                                 receipt.status,
                             ) && (
@@ -726,7 +761,9 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                                           ? "Transaction cannot be accepted"
                                                           : next.status === "queued"
                                                             ? "Queued locally"
-                                                            : "Status not yet verified",
+                                                            : next.status === "submitted"
+                                                              ? "Awaiting chain confirmation"
+                                                              : "Status not yet verified",
                                                 message:
                                                     next.status === "committed"
                                                         ? "The transaction is confirmed on CKB testnet."
@@ -747,9 +784,17 @@ function MintStudio({ dna, onDnaChange, decoder, sourceBusy, onBusy }: Props) {
                                         busy={phase === `resubmit-${receipt.txHash}`}
                                         disabled={busy}
                                         onClick={() =>
-                                            void run(`resubmit-${receipt.txHash}`, async () => {
-                                                await resubmitMint(receipt, submitOptions);
-                                            })
+                                            void run(
+                                                `resubmit-${receipt.txHash}`,
+                                                async (signal) => {
+                                                    await resubmitMint(receipt, {
+                                                        ...submitOptions,
+                                                        isCurrent: () =>
+                                                            !signal.aborted &&
+                                                            identity.current.client === client,
+                                                    });
+                                                },
+                                            )
                                         }
                                     >
                                         Resubmit signed transaction

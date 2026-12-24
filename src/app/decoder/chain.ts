@@ -3,15 +3,20 @@ import { ccc } from "@ckb-ccc/core";
 import { getChainClient, chainTransport } from "../chain/client";
 import { abortable } from "../chain/runtime";
 import { TESTNET_GENESIS } from "../chain/config";
-import type { DecoderArchive, DecoderSettings } from "./types";
+import type { DecoderArchive, DecoderHashes, DecoderSettings } from "./types";
+export interface PinnedDecoder {
+    client: ccc.Client;
+    expected: DecoderHashes;
+}
 export async function fetchDecoderArchive(
     settings: DecoderSettings,
     progress: (message: string) => void,
     signal?: AbortSignal,
+    release?: PinnedDecoder,
 ): Promise<DecoderArchive> {
+    const client = release?.client ?? getChainClient();
     logInfo("Decoder", `Fetching chain ZIP at ${settings.txHash}:${settings.index}…`);
     progress("Loading the decoder transaction…");
-    const client = getChainClient();
     if ((await client.getHeaderByNumber(0))?.hash !== TESTNET_GENESIS)
         throw new Error("The decoder must be loaded through a CKB testnet connection.");
     signal?.throwIfAborted();
@@ -30,7 +35,7 @@ export async function fetchDecoderArchive(
             ? "Checking decoder Cell availability…"
             : "Synchronizing the decoder script to check Cell liveness…",
     );
-    const live = await getChainClient().getCellLive(
+    const live = await client.getCellLive(
         { txHash: settings.txHash, index: settings.index },
         false,
     );
@@ -39,6 +44,7 @@ export async function fetchDecoderArchive(
     logInfo("Decoder", `Decoder Cell verified live; ZIP size ${ccc.bytesFrom(data).length} bytes.`);
     return {
         source: "chain",
+        expected: release?.expected,
         archive: Uint8Array.from(ccc.bytesFrom(data)),
         reference: {
             source: "chain",

@@ -1,9 +1,9 @@
 import { connectionMode, connectionLabel } from "../chain/connection";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Alert, Container, Box, useTheme } from "@mui/material";
 import { ccc } from "@ckb-ccc/connector-react";
 import { getChainClient } from "../chain/client";
-import type { DecoderSession } from "../decoder/engine";
+import { closeSession, type DecoderSession } from "../decoder/engine";
 import MintView from "../mint/MintView";
 import GalleryView from "../gallery/GalleryView";
 
@@ -19,6 +19,15 @@ export default function WalletViews(props: {
 }) {
     const theme = useTheme();
     const [client] = useState(getChainClient);
+    // The collection release is shared by minting and playback, independently
+    // of the user's default decoder for Create and Listening room.
+    const [release, setRelease] = useState<DecoderSession | null>(null);
+    useEffect(
+        () => () => {
+            if (release) closeSession(release);
+        },
+        [release],
+    );
     return (
         <ccc.Provider
             name="Seedsong"
@@ -63,6 +72,8 @@ export default function WalletViews(props: {
                     dna={props.dna}
                     onDnaChange={props.onDnaChange}
                     decoder={props.decoder}
+                    release={release}
+                    onDecoderReady={setRelease}
                     sourceBusy={props.sourceBusy}
                     onBusy={props.onBusy}
                 />
@@ -75,7 +86,8 @@ export default function WalletViews(props: {
             >
                 {props.tab === 3 && (
                     <GalleryView
-                        decoder={props.decoder}
+                        decoder={release ?? props.decoder}
+                        onDecoderReady={setRelease}
                         sourceBusy={props.sourceBusy}
                         mintBusy={props.mintBusy}
                     />
@@ -85,7 +97,8 @@ export default function WalletViews(props: {
                 <Box role="tabpanel" id="panel-ensemble" aria-labelledby="tab-ensemble">
                     <GalleryView
                         ensemble
-                        decoder={props.decoder}
+                        decoder={release ?? props.decoder}
+                        onDecoderReady={setRelease}
                         sourceBusy={props.sourceBusy}
                         mintBusy={props.mintBusy}
                     />

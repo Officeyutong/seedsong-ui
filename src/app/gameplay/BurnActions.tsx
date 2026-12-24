@@ -90,7 +90,9 @@ export function BurnHistory({ onConfirmed }: { onConfirmed: () => void }) {
                                         hash: r.hash,
                                         message: committed
                                             ? "Committed"
-                                            : "Awaiting verified confirmation",
+                                            : response?.status === "rejected"
+                                              ? `Rejected by the node. ${response.reason ?? "Check the saved transaction before retrying."}`
+                                              : "Awaiting verified confirmation",
                                     });
                                     if (committed) onConfirmed();
                                 } catch (e) {
@@ -249,20 +251,20 @@ export function BurnActions({
     const [busy, setBusy] = useState(false);
     const [status, setStatus] = useState("");
     const [plan, setPlan] = useState<BurnPlan | null>(null);
-    const alive = useRef(false);
+    const activeSigner = useRef(signer);
     useEffect(() => {
-        alive.current = true;
+        activeSigner.current = signer;
         return () => {
-            alive.current = false;
+            activeSigner.current = undefined;
         };
-    }, []);
+    }, [signer]);
     async function prepare() {
         if (!signer || !ready) return;
         setBusy(true);
         setStatus("Preparing transaction…");
         try {
             const preview = await prepareBurn(signer, parents, setStatus);
-            if (alive.current) {
+            if (activeSigner.current === signer) {
                 setPlan(preview);
                 setStatus("");
             }
@@ -277,11 +279,11 @@ export function BurnActions({
         setBusy(true);
         setStatus("Rechecking inputs and waiting for wallet approval…");
         try {
-            const r = await signBurn(signer, plan, () => alive.current);
+            const r = await signBurn(signer, plan, () => activeSigner.current === signer);
             setStatus(
                 (r.transport === "rpc" ? "Submitted to node · " : "Queued locally · ") + r.hash,
             );
-            if (alive.current) onQueued?.();
+            if (activeSigner.current === signer) onQueued?.();
         } catch (e) {
             setStatus(errorMessage(e));
         } finally {
