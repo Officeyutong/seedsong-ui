@@ -1,4 +1,4 @@
-import{Kn as l,Yn as u}from"./bootstrap-DBcz43QX.js";var d=String.raw`(() => {
+import{Kn as l,Yn as u}from"./bootstrap-Ca3ptSBm.js";var d=String.raw`(() => {
     const send = self.postMessage.bind(self);
     const snapshot = (args) => {
         let budget = 12000;
